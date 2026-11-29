@@ -11,6 +11,7 @@ import { NativeStatusBar } from "@/components/NativeStatusBar";
 import { NativeShareKey } from "@/components/NativeShareKey";
 import { NativeBackButton } from "@/components/NativeBackButton";
 import { NativeDeepLinks } from "@/components/NativeDeepLinks";
+import { NativeShareIn } from "@/components/NativeShareIn";
 import { NativeSplash } from "@/components/NativeSplash";
 import { NativeKeyboard } from "@/components/NativeKeyboard";
 import { NativeFirstRunRedirect } from "@/components/NativeFirstRunRedirect";
@@ -91,6 +92,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <NativeShareKey />
           <NativeBackButton />
           <NativeDeepLinks />
+          <NativeShareIn />
           <NativeKeyboard />
           <NativeFirstRunRedirect isLoggedIn={!!navUser} />
           {navUser && <PushRegistration userId={navUser.id} />}

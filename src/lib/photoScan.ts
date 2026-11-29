@@ -1,9 +1,10 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
 import type { ScanPlace } from "./tripFinder";
 
-// The iPhone app's photo scanner (ios/App/App/PhotoScanPlugin.swift, from
-// build 12): when and where photos were taken, read on the phone. Older
-// builds, the web and Android don't have it, and the flow isn't offered there.
+// The app's photo scanner: when and where photos were taken, read on the phone
+// (iPhone: ios/App/App/PhotoScanPlugin.swift, from build 12; Android:
+// PhotoScanPlugin.java, from 1.3). Older builds and the web don't have it, and
+// the flow isn't offered there.
 
 export type PhotoAccess = "full" | "limited" | "denied" | "restricted" | "ask";
 
@@ -26,7 +27,10 @@ export type DayPhoto = { id: string; t: string; f: boolean; la?: number; ln?: nu
 
 const Native = registerPlugin<PhotoScanNative>("PhotoScan");
 
-export const canScanPhotos = () => Capacitor.getPlatform() === "ios" && Capacitor.isPluginAvailable("PhotoScan");
+export const canScanPhotos = () => (Capacitor.getPlatform() === "ios" || Capacitor.getPlatform() === "android") && Capacitor.isPluginAvailable("PhotoScan");
+
+/** Android words its photo settings differently from iPhone. */
+export const isAndroidApp = () => Capacitor.getPlatform() === "android";
 
 export const photoAccess = () => Native.access().then((r) => r.status);
 export const askPhotoAccess = () => Native.requestAccess().then((r) => r.status);

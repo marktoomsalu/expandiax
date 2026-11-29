@@ -40,6 +40,21 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="com.expandiax.travelapp" />
             </intent-filter>
+
+            <!-- Share to ExpandiaX: photos and videos from the gallery's Share
+                 (ShareInPlugin; the website's /share-in picks the trip). -->
+            <intent-filter android:label="@string/share_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+            <intent-filter android:label="@string/share_label">
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
         </activity>
 
         <!-- Push: the small icon and colour Android shows them with. -->
@@ -66,6 +81,15 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Knocking phones together for World Connect. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Discover my world (PhotoScanPlugin): when and where photos were taken,
+         read on the phone. Android 14 on can give access to only some photos. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <!-- The place a photo was taken (Android hides it from apps without this). -->
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
 
     <!-- World Connect (GlobeTouchPlugin): Google Nearby Connections finds nearby
          phones over Bluetooth and Wi-Fi. Only while it's in use; nothing about

@@ -6,7 +6,7 @@ import { MessageCircle, Sparkles } from "lucide-react";
 import { DiscoverIntro } from "@/components/whatsNew/DiscoverIntro";
 import { hasGlobeTouch, phoneWord } from "@/lib/globeTouch";
 import { featuresReleased, findReleasedFor, joinedBeforeFeatures } from "@/lib/appVersion";
-import { canScanPhotos } from "@/lib/photoScan";
+import { canScanPhotos, isAndroidApp } from "@/lib/photoScan";
 import { fromPhotosSeen } from "@/lib/memoryFinder";
 import { TOUR, claimIntro, markTourSeen, releaseIntro, tourSeen } from "@/lib/introQueue";
 import { tapLight } from "@/lib/haptics";
@@ -46,7 +46,7 @@ export function WhatsNew({ joinedAt, preview = false }: { joinedAt: string; prev
       if (fromPhotosSeen()) return markTourSeen(TOUR.find);
       if (!claimIntro("whats-new")) return;
       let alive = true;
-      void findReleasedFor(joinedAt).then((out) => {
+      void findReleasedFor(joinedAt, isAndroidApp() ? "android" : "ios").then((out) => {
         if (!alive) return;
         if (out) {
           setFinder(true);

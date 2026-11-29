@@ -9,6 +9,7 @@ import type { FoundEvent } from "@/lib/worldStory";
 import { tapLight, tapSuccess } from "@/lib/haptics";
 import { Burst, CountUp } from "./Burst";
 import { warmUpWall } from "./CountriesWall";
+import { isAndroidApp } from "@/lib/photoScan";
 
 /** The big moment: how much of the world they've already seen. */
 export function ScanReveal({
@@ -147,7 +148,7 @@ export function ScanReveal({
             <>
               {" "}or{" "}
               <button type="button" onClick={onFull} className="font-semibold text-white underline underline-offset-2">
-                allow Full Access
+                {isAndroidApp() ? "allow all photos" : "allow Full Access"}
               </button>
             </>
           )}

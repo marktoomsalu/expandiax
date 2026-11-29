@@ -9,6 +9,7 @@ import { TOTAL_COUNTRIES, continentCounts } from "@/lib/countries";
 import { startBadges } from "@/lib/startBadges";
 import { keptCountries, type KeptWorld } from "@/lib/worldScan";
 import { tapSuccess } from "@/lib/haptics";
+import { isAndroidApp } from "@/lib/photoScan";
 import { Burst, CountUp } from "./Burst";
 
 const WorldGlobeInner = dynamic(() => import("@/components/WorldGlobeInner").then((m) => m.WorldGlobeInner), {
@@ -150,7 +151,12 @@ export function ScanFinish({
             <p className="mt-2 text-xs text-white/50">Add your own photos to any trip, from its days.</p>
           </>
         )}
-        {limited && <p className="mt-1 text-xs text-white/50">Only the photos you chose were looked at. Share more any time in Settings › ExpandiaX › Photos.</p>}
+        {limited && (
+          <p className="mt-1 text-xs text-white/50">
+            Only the photos you chose were looked at. Share more any time in{" "}
+            {isAndroidApp() ? "Settings › Apps › ExpandiaX › Permissions › Photos and videos" : "Settings › ExpandiaX › Photos"}.
+          </p>
+        )}
       </div>
     </div>
   );

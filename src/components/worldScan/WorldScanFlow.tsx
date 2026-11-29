@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { SignUpWelcome } from "@/components/signup/SignUpWelcome";
 import { MapPinOff, RotateCcw } from "lucide-react";
-import { askPhotoAccess, chooseMorePhotos, photoAccess, scanPhotos, type PhotoAccess } from "@/lib/photoScan";
+import { askPhotoAccess, chooseMorePhotos, isAndroidApp, photoAccess, scanPhotos, type PhotoAccess } from "@/lib/photoScan";
 import { findWorld, type FoundWorld, type ScanPlace } from "@/lib/tripFinder";
 import { loadShapes, makeLocator } from "@/lib/countryLocator";
 import { findEvents, nameTrips, type BigDay, type FoundEvent, type TripTown } from "@/lib/worldStory";
@@ -448,9 +448,11 @@ export function Empty({ reason, limited, onChooseMore, onFull, onManual }: { rea
       title: "Your photos don't say where they were taken.",
       body: (
         <>
-          iPhone only saves a photo&apos;s place when Location is on for the Camera. Add your countries yourself instead: it takes a minute.
+          {isAndroidApp() ? "Your camera only saves a photo's place when location tags are on." : <>iPhone only saves a photo&apos;s place when Location is on for the Camera.</>} Add your countries yourself
+          instead: it takes a minute.
           <span className="mt-3 block rounded-2xl bg-white/[0.07] px-4 py-3 text-left text-[13px] text-white/70 ring-1 ring-white/10">
-            <span className="font-semibold text-white">For your next trips:</span> Settings › Privacy &amp; Security › Location Services › Camera › While Using the App.
+            <span className="font-semibold text-white">For your next trips:</span>{" "}
+            {isAndroidApp() ? "in the Camera app, open its settings and turn on Location tags (or Save location)." : <>Settings › Privacy &amp; Security › Location Services › Camera › While Using the App.</>}
           </span>
         </>
       ),

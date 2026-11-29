@@ -7,28 +7,29 @@ import { Capacitor } from "@capacitor/core";
 import { Image as ImageIcon, Sparkles, Ticket, Video } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { isNativePlatform } from "@/lib/capacitor";
-import { compareVersions, FIND_VERSION, storeVersion } from "@/lib/appVersion";
-import { APP_STORE_URL } from "@/lib/appStore";
+import { ANDROID_FIND_VERSION, compareVersions, FIND_VERSION, storeInfo } from "@/lib/appVersion";
+import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/appStore";
 import { tapLight } from "@/lib/haptics";
 
 const LATER_KEY = "expandiax:update-later";
 const LATER_DAYS = 3;
-const QUIET = ["/touch", "/start", "/sign-in", "/sign-up", "/onboarding", "/join"];
+const QUIET = ["/touch", "/start", "/sign-in", "/sign-up", "/onboarding", "/join", "/share-in"];
 
 /**
- * In an older iPhone app, once the App Store has a newer version (1.2 or
- * later): what's new in it, Discover my world, and "Update" to the App
- * Store. "Later" waits a few days. Never before the new version is out
- * (not during review or TestFlight), and never in the newest app.
+ * In an older app, once the store has a newer version (iPhone 1.2 or later,
+ * Android 1.3 or later): what's new in it, Discover my world, and "Update" to
+ * the App Store or Google Play. "Later" waits a few days. Never before the new
+ * version is out (not during review or testing), and never in the newest app.
  * `preview`: open, for design previews only.
  */
 export function UpdatePrompt({ preview = false }: { preview?: boolean }) {
   const path = usePathname();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(preview);
+  const android = Capacitor.getPlatform() === "android";
 
   useEffect(() => {
-    if (preview || !isNativePlatform() || Capacitor.getPlatform() !== "ios") return;
+    if (preview || !isNativePlatform()) return;
     if (QUIET.some((p) => path.startsWith(p))) return;
     try {
       if (Date.now() < Number(localStorage.getItem(LATER_KEY) ?? 0)) return;
@@ -37,9 +38,10 @@ export function UpdatePrompt({ preview = false }: { preview?: boolean }) {
     }
     let alive = true;
     void (async () => {
-      const [store, installed] = await Promise.all([storeVersion(), App.getInfo().then((i) => i.version).catch(() => null)]);
+      const [info, installed] = await Promise.all([storeInfo(), App.getInfo().then((i) => i.version).catch(() => null)]);
+      const store = android ? info.android : info.ios;
       if (!alive || !store || !installed) return;
-      if (compareVersions(store, FIND_VERSION) >= 0 && compareVersions(store, installed) > 0) setOpen(true);
+      if (compareVersions(store, android ? ANDROID_FIND_VERSION : FIND_VERSION) >= 0 && compareVersions(store, installed) > 0) setOpen(true);
     })();
     return () => {
       alive = false;
@@ -90,9 +92,13 @@ export function UpdatePrompt({ preview = false }: { preview?: boolean }) {
         <h2 id="update-h" className="mt-2 font-serif text-3xl leading-tight">
           Discover <span className="italic text-[#ff8cc6]">my world</span>
         </h2>
-        <p className="mx-auto mt-3 max-w-xs text-white/75">Your trips, concerts and matches, found automatically in your camera roll in seconds. Update ExpandiaX to try it.</p>
+        <p className="mx-auto mt-3 max-w-xs text-white/75">
+          {android
+            ? "Your trips, concerts and matches, found automatically in your photos in seconds. And share from your gallery straight to a trip. Update ExpandiaX to try it."
+            : "Your trips, concerts and matches, found automatically in your camera roll in seconds. Update ExpandiaX to try it."}
+        </p>
         <a
-          href={APP_STORE_URL}
+          href={android ? PLAY_STORE_URL : APP_STORE_URL}
           onClick={() => setOpen(false)}
           className="mt-7 block w-full rounded-full py-4 text-lg font-bold text-[#2b0b2e]"
           style={{ background: "linear-gradient(90deg, #fa51a2, #fb7822)" }}

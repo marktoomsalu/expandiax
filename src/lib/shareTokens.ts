@@ -4,6 +4,7 @@
 import { createHash, randomBytes } from "crypto";
 import type { NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getAuthUser } from "@/lib/supabase/server";
 
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
 
@@ -17,9 +18,19 @@ export async function createShareToken(userId: string): Promise<string> {
 
 const bearer = (request: NextRequest) => (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
 
-/** Who a share key belongs to (null: no key, or not one we know). */
+/**
+ * Who is sharing: the share key's owner (the iPhone share sheet), or with no
+ * key, whoever is signed in on this site (the Android app's /share-in screen,
+ * which runs in the app itself). null: neither.
+ */
 export async function shareUser(request: NextRequest): Promise<string | null> {
   const token = bearer(request);
+  if (!token) {
+    // Signed-in only from the site's own pages, as JSON (a form on another site can't send this).
+    const json = (request.headers.get("content-type") ?? "").includes("application/json");
+    if (request.method !== "GET" && !json) return null;
+    return (await getAuthUser())?.id ?? null;
+  }
   if (token.length < 20) return null;
   const admin = createAdminClient();
   const { data } = await admin.from("share_tokens").select("id, user_id").eq("token_hash", hash(token)).maybeSingle();
