@@ -1,48 +1,38 @@
 import SwiftUI
 import WidgetKit
 
-// Where your friends have been: the Explore map, shaded by how many of your
-// friends (people you follow who follow you back) have been to each country.
+// Where your friends have been (large): the Explore map, every country shaded
+// by how many of your friends (you follow each other) have been, with the
+// number on it where it fits, the same key, and where most of them have been.
 
 struct FriendsEntry: TimelineEntry {
     let date: Date
     let state: State
 
     enum State {
-        case friends(Payload.Friends, faces: [UIImage?], recent: [UIImage?])
+        case friends(Payload.Friends)
         case signedOut
         case offline
     }
 }
 
 struct FriendsProvider: TimelineProvider {
-    func placeholder(in context: Context) -> FriendsEntry {
-        FriendsEntry(date: Date(), state: .friends(Sample.friends, faces: [], recent: []))
-    }
+    func placeholder(in context: Context) -> FriendsEntry { FriendsEntry(date: Date(), state: .friends(Sample.friends)) }
 
     func getSnapshot(in context: Context, completion: @escaping (FriendsEntry) -> Void) {
         if context.isPreview { return completion(placeholder(in: context)) }
-        Task { completion(await entry(for: context)) }
+        Task { completion(await entry()) }
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<FriendsEntry>) -> Void) {
-        Task { completion(Timeline(entries: [await entry(for: context)], policy: .after(Date().addingTimeInterval(3 * 3600)))) }
+        Task { completion(Timeline(entries: [await entry()], policy: .after(Date().addingTimeInterval(3 * 3600)))) }
     }
 
-    private func entry(for context: Context) async -> FriendsEntry {
+    private func entry() async -> FriendsEntry {
         switch await Store.load() {
+        case .ready(let p): return FriendsEntry(date: Date(), state: .friends(p.friends))
         case .signedOut: return FriendsEntry(date: Date(), state: .signedOut)
         case .offline: return FriendsEntry(date: Date(), state: .offline)
-        case .ready(let p):
-            var faces: [UIImage?] = []
-            var recent: [UIImage?] = []
-            if context.family != .systemSmall {
-                for f in p.friends.faces.prefix(4) { faces.append(await Store.image(f.avatar, maxPixels: 120)) }
-            }
-            if context.family == .systemLarge {
-                for t in p.friends.recent.prefix(3) { recent.append(await Store.image(t.avatar, maxPixels: 120)) }
-            }
-            return FriendsEntry(date: Date(), state: .friends(p.friends, faces: faces, recent: recent))
         }
     }
 }
@@ -52,149 +42,96 @@ struct FriendsWidget: Widget {
         StaticConfiguration(kind: "ExpandiaXFriends", provider: FriendsProvider()) { entry in
             FriendsView(entry: entry)
         }
-        .configurationDisplayName("Friends' travels")
-        .description("Where your friends have been, on one map.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .configurationDisplayName("Where your friends have been")
+        .description("The world map of every country your friends have been to.")
+        .supportedFamilies([.systemLarge])
         .contentMarginsDisabled()
     }
 }
 
 struct FriendsView: View {
     let entry: FriendsEntry
-    @Environment(\.widgetFamily) private var realFamily
-    @Environment(\.familyOverride) private var familyOverride
-    private var family: WidgetFamily { familyOverride ?? realFamily }
 
     var body: some View {
         switch entry.state {
-        case .friends(let f, let faces, let recent):
+        case .friends(let f):
             if f.people == 0 {
-                FriendsEmpty(link: f.link)
+                Prompt(eyebrow: "Where your friends have been", title: "See where your\nfriends have been", line: "Invite a friend", link: "https://expandiax.com/invite", map: true)
             } else {
-                switch family {
-                case .systemSmall: FriendsSmall(f: f)
-                case .systemLarge: FriendsLarge(f: f, faces: faces, recent: recent)
-                default: FriendsMedium(f: f, faces: faces)
-                }
+                FriendsCard(f: f)
             }
         case .signedOut:
-            Prompt(eyebrow: "Friends' travels", title: "Sign in to see where\nyour friends have been", line: "Open ExpandiaX", link: nil)
+            Prompt(eyebrow: "Where your friends have been", title: "Sign in to see where\nyour friends have been", line: "Open ExpandiaX", link: nil, map: true)
         case .offline:
-            Prompt(eyebrow: "Friends' travels", title: "Their map\nis on its way", line: "Waiting for a connection", link: nil)
+            Prompt(eyebrow: "Where your friends have been", title: "Their map\nis on its way", line: "Waiting for a connection", link: nil, map: true)
         }
     }
 }
 
-private extension Payload.Friends {
-    var counts: [String: Int] { Dictionary(codes.map { ($0.code, $0.n) }, uniquingKeysWith: max) }
-    var countriesWord: String { countries == 1 ? "country" : "countries" }
-    /// Where on the map most of them have been.
-    var focus: CGPoint { Atlas.shared.facing(codes.prefix(12).map(\.code), fallback: CGPoint(x: 10, y: 35)) }
-}
-
-/// The deep night the map sits on.
-private func night() -> some View {
-    ZStack {
-        LinearGradient(colors: [Color(hex: 0x1C0A24), Color(hex: 0x10051A)], startPoint: .top, endPoint: .bottom)
-        RadialGradient(colors: [X.violet.opacity(0.55), .clear], center: .init(x: 0.5, y: 0.35), startRadius: 0, endRadius: 260)
-    }
-}
-
-/// Small: their count over a close-up of where they've been.
-private struct FriendsSmall: View {
+private struct FriendsCard: View {
     let f: Payload.Friends
 
-    var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            // looking a little south of where they've been, so their countries sit above the number
-            FriendsMapView(counts: f.counts, zoom: 2.2, focus: CGPoint(x: f.focus.x, y: f.focus.y - 14))
-            LinearGradient(stops: [.init(color: .clear, location: 0.3), .init(color: Color(hex: 0x10051A).opacity(0.94), location: 0.85)], startPoint: .top, endPoint: .bottom)
-            VStack(alignment: .leading, spacing: 1) {
-                GlowNumber(value: "\(f.countries)", size: 34)
-                Text("\(f.countriesWord) your\nfriends have been to")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.8))
-                    .lineLimit(2)
-            }
-            .padding(13)
-        }
-        .panel { night() }
-        .opens(f.link)
-    }
-}
-
-/// Medium: the map edge to edge, faces and the count under it.
-private struct FriendsMedium: View {
-    let f: Payload.Friends
-    let faces: [UIImage?]
-
-    var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            FriendsMapView(counts: f.counts)
-                .padding(.top, 10)
-            LinearGradient(stops: [
-                .init(color: Color(hex: 0x1C0A24).opacity(0.85), location: 0),
-                .init(color: .clear, location: 0.24),
-                .init(color: .clear, location: 0.4),
-                .init(color: Color(hex: 0x10051A).opacity(0.96), location: 0.86),
-            ], startPoint: .top, endPoint: .bottom)
-            HStack(alignment: .bottom, spacing: 10) {
-                Faces(faces: faces, names: f.faces.map(\.name), size: 26)
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .firstTextBaseline, spacing: 5) {
-                        GlowNumber(value: "\(f.countries)", size: 24)
-                        Text(f.countriesWord).font(X.serif(14, .medium)).foregroundStyle(.white.opacity(0.92))
-                    }
-                    Text(f.recent.first.map { "\($0.name) · \([$0.flag, $0.country].compactMap { $0 }.joined(separator: " "))" } ?? "Where your friends have been")
-                        .font(.system(size: 11.5, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.7))
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(14)
-        }
-        .overlay(alignment: .topLeading) { Eyebrow(text: "Friends' travels").padding(14) }
-        .panel { night() }
-        .opens(f.link)
-    }
-}
-
-/// Large: the map, then who went where lately.
-private struct FriendsLarge: View {
-    let f: Payload.Friends
-    let faces: [UIImage?]
-    let recent: [UIImage?]
+    private var counts: [String: Int] { Dictionary(f.codes.map { ($0.code, $0.n) }, uniquingKeysWith: max) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Eyebrow(text: "Friends' travels")
+                Eyebrow(text: "Where your friends have been")
                 Spacer()
                 Mark(size: 16)
             }
-            .padding([.horizontal, .top], 16)
-            FriendsMapView(counts: f.counts)
-                .frame(height: 150)
-                .padding(.top, 6)
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                GlowNumber(value: "\(f.countries)", size: 30)
-                Text("\(f.countriesWord) between \(f.people == 1 ? "your friend" : "\(f.people) friends")")
-                    .font(X.serif(15, .medium)).foregroundStyle(.white.opacity(0.92)).lineLimit(1).minimumScaleFactor(0.8)
+                GlowNumber(value: "\(f.countries)", size: 32)
+                Text(f.countries == 1 ? "country" : "countries").font(X.serif(16, .medium)).foregroundStyle(.white.opacity(0.92))
+                Text("· \(f.people) \(f.people == 1 ? "friend" : "friends")").font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.white.opacity(0.6))
+            }
+            .lineLimit(1)
+            .padding(.horizontal, 16)
+            .padding(.top, 2)
+
+            // the whole world, edge to edge, numbers where they fit
+            GeometryReader { geo in
+                let map = FlatMap.fitted(geo.size)
+                ZStack(alignment: .topLeading) {
+                    LandLayer(map: map, fills: counts.mapValues(FriendShade.of))
+                    NumberLayer(map: map, counts: counts)
+                }
+            }
+            .aspectRatio(FlatMap.aspect, contentMode: .fit)
+            .padding(.top, 6)
+
+            // the key, as on Explore
+            HStack(spacing: 10) {
+                Text("Friends who've been").font(.system(size: 10.5, weight: .medium)).foregroundStyle(.white.opacity(0.6))
+                Spacer(minLength: 0)
+                ForEach(FriendShade.legend, id: \.0) { label, color in
+                    HStack(spacing: 4) {
+                        RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 9, height: 9)
+                        Text(label).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(.white.opacity(0.75))
+                    }
+                }
             }
             .padding(.horizontal, 16)
-            .padding(.top, 4)
-            VStack(spacing: 9) {
-                ForEach(Array(f.recent.prefix(3).enumerated()), id: \.offset) { i, t in
-                    HStack(spacing: 10) {
-                        Avatar(image: i < recent.count ? recent[i] : nil, name: t.name, size: 30)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(t.name).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
-                            Text([t.flag, t.country].compactMap { $0 }.joined(separator: " "))
-                                .font(.system(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.72))
+            .padding(.top, 6)
+
+            // where most of them have been
+            VStack(spacing: 7) {
+                let most = max(1, f.top.first?.n ?? 1)
+                ForEach(f.top.prefix(3), id: \.code) { c in
+                    HStack(spacing: 8) {
+                        Text(c.flag ?? "").font(.system(size: 13))
+                        Text(c.name).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.white).lineLimit(1).frame(width: 96, alignment: .leading)
+                        GeometryReader { g in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(.white.opacity(0.08))
+                                Capsule().fill(FriendShade.of(c.n)).frame(width: max(6, g.size.width * CGFloat(c.n) / CGFloat(most))).widgetAccentable()
+                            }
                         }
-                        Spacer(minLength: 0)
-                        Text(t.when).font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.5))
+                        .frame(height: 6)
+                        Text("\(c.n)").font(.system(size: 12, weight: .bold)).foregroundStyle(.white.opacity(0.85)).frame(width: 22, alignment: .trailing)
                     }
                 }
             }
@@ -202,57 +139,13 @@ private struct FriendsLarge: View {
             .padding(.top, 12)
             Spacer(minLength: 0)
         }
-        .padding(.bottom, 14)
-        .panel { night() }
+        .padding(.bottom, 12)
+        .panel {
+            ZStack {
+                LinearGradient(colors: [Color(hex: 0x1C0A24), Color(hex: 0x10051A)], startPoint: .top, endPoint: .bottom)
+                RadialGradient(colors: [X.violet.opacity(0.55), .clear], center: .init(x: 0.5, y: 0.4), startRadius: 0, endRadius: 260)
+            }
+        }
         .opens(f.link)
-    }
-}
-
-private struct FriendsEmpty: View {
-    let link: String
-    var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            Prompt(eyebrow: "Friends' travels", title: "See where your\nfriends have been", line: "Invite a friend", link: "https://expandiax.com/invite", map: true)
-        }
-        .opens("https://expandiax.com/invite")
-    }
-}
-
-// MARK: - Faces
-
-struct Avatar: View {
-    let image: UIImage?
-    let name: String
-    let size: CGFloat
-
-    var body: some View {
-        ZStack {
-            if let image {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                LinearGradient(colors: [X.pink, X.orange], startPoint: .topLeading, endPoint: .bottomTrailing)
-                Text(String(name.prefix(1)).uppercased())
-                    .font(.system(size: size * 0.42, weight: .bold))
-                    .foregroundStyle(.white)
-            }
-        }
-        .frame(width: size, height: size)
-        .clipShape(Circle())
-        .overlay(Circle().strokeBorder(Color(hex: 0x1C0A24), lineWidth: 2))
-    }
-}
-
-struct Faces: View {
-    let faces: [UIImage?]
-    let names: [String]
-    let size: CGFloat
-
-    var body: some View {
-        HStack(spacing: -size * 0.32) {
-            ForEach(Array(names.prefix(4).enumerated()), id: \.offset) { i, n in
-                Avatar(image: i < faces.count ? faces[i] : nil, name: n, size: size)
-                    .zIndex(Double(10 - i))
-            }
-        }
     }
 }

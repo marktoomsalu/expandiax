@@ -41,8 +41,7 @@ struct MemoryProvider: TimelineProvider {
         case .offline: return MemoryEntry(date: Date(), state: .offline)
         case .ready(let p):
             guard let m = p.memory else { return MemoryEntry(date: Date(), state: .empty) }
-            let px: CGFloat = context.family == .systemSmall ? 520 : 1100
-            return MemoryEntry(date: Date(), state: .memory(m, await Store.image(m.photo, maxPixels: px)))
+            return MemoryEntry(date: Date(), state: .memory(m, await Store.image(m.photo, maxPixels: 560)))
         }
     }
 }
@@ -54,16 +53,13 @@ struct MemoryWidget: Widget {
         }
         .configurationDisplayName("One to remember")
         .description("A trip or event from your past, back on your Home Screen every day.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall])
         .contentMarginsDisabled()
     }
 }
 
 struct MemoryView: View {
     let entry: MemoryEntry
-    @Environment(\.widgetFamily) private var realFamily
-    @Environment(\.familyOverride) private var familyOverride
-    private var family: WidgetFamily { familyOverride ?? realFamily }
 
     var body: some View {
         switch entry.state {
@@ -79,60 +75,39 @@ struct MemoryView: View {
     }
 }
 
+/// Small: the photo full bleed, when it was on a chip, the place under it.
 private struct MemoryCard: View {
     let m: Payload.Memory
     let photo: UIImage?
-    @Environment(\.widgetFamily) private var realFamily
-    @Environment(\.familyOverride) private var familyOverride
-    private var family: WidgetFamily { familyOverride ?? realFamily }
-    @Environment(\.widgetRenderingMode) private var mode
-
-    private var small: Bool { family == .systemSmall }
-    private var large: Bool { family == .systemLarge }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center) {
-                // "2 years ago today" on a dark chip, readable on any photo
-                Eyebrow(text: small ? m.shortWhen : m.when, color: .white.opacity(0.95), compact: small)
-                    .padding(.horizontal, small ? 7 : 8).padding(.vertical, 4.5)
-                    .background(Capsule().fill(.black.opacity(0.32)))
-                    .overlay(Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 0.5))
-                Spacer(minLength: 4)
-                if !small { Mark(size: 16).shadow(color: .black.opacity(0.35), radius: 4) }
-            }
+            // "2 years ago today" on a dark chip, readable on any photo
+            Eyebrow(text: m.shortWhen, color: .white.opacity(0.95), compact: true)
+                .padding(.horizontal, 7).padding(.vertical, 4.5)
+                .background(Capsule().fill(.black.opacity(0.32)))
+                .overlay(Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 0.5))
             Spacer(minLength: 0)
-            VStack(alignment: .leading, spacing: large ? 6 : 3) {
-                if large, let words = m.words, !words.isEmpty {
-                    Text("“\(words)”")
-                        .font(X.serif(15, .regular).italic())
-                        .foregroundStyle(.white.opacity(0.92))
-                        .lineLimit(3)
-                        .padding(.bottom, 6)
-                }
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    if let flag = m.flag { Text(flag).font(.system(size: small ? 16 : large ? 24 : 20)) }
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    if let flag = m.flag { Text(flag).font(.system(size: 15)) }
                     Text(m.title)
-                        .font(X.serif(small ? 20 : large ? 32 : 25))
+                        .font(X.serif(20))
                         .foregroundStyle(.white)
-                        .lineLimit(small ? 2 : 1)
+                        .lineLimit(2)
                         .minimumScaleFactor(0.7)
                 }
-                if let line = [m.date, small ? nil : m.place].compactMap({ $0 }).filter({ !$0.isEmpty }).joined(separator: " · ").nilIfEmpty {
-                    Text(line)
-                        .font(.system(size: small ? 11 : 12.5, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.78))
+                if let date = m.date, !date.isEmpty {
+                    Text(date)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.8))
                         .lineLimit(1)
                 }
             }
             .shadow(color: .black.opacity(0.35), radius: 8, y: 2)
         }
-        .padding(small ? 13 : 16)
-        .overlay(alignment: .bottomTrailing) {
-            if let credit = m.credit, !small {
-                Text(credit).font(.system(size: 7.5, weight: .medium)).foregroundStyle(.white.opacity(0.55)).padding(8)
-            }
-        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .padding(13)
         .panel { background }
         .opens(m.link)
     }
@@ -148,8 +123,8 @@ private struct MemoryCard: View {
             LinearGradient(stops: [
                 .init(color: .black.opacity(0.28), location: 0),
                 .init(color: .clear, location: 0.26),
-                .init(color: .clear, location: large ? 0.42 : 0.4),
-                .init(color: .black.opacity(large ? 0.78 : 0.7), location: 1),
+                .init(color: .clear, location: 0.4),
+                .init(color: .black.opacity(0.72), location: 1),
             ], startPoint: .top, endPoint: .bottom)
         }
     }
@@ -220,7 +195,10 @@ struct Prompt: View {
             ZStack {
                 X.room(focus: .init(x: 0.85, y: 0.1))
                 if map {
-                    FriendsMapView(counts: [:]).opacity(0.7)
+                    GeometryReader { g in LandLayer(map: FlatMap.fitted(g.size), fills: [:]) }
+                        .aspectRatio(FlatMap.aspect, contentMode: .fit)
+                        .frame(maxHeight: .infinity, alignment: .center)
+                        .opacity(0.8)
                     LinearGradient(colors: [.clear, Color(hex: 0x10051A).opacity(0.9)], startPoint: .top, endPoint: .bottom)
                 }
             }

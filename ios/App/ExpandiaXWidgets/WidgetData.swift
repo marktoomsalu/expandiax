@@ -9,61 +9,47 @@ import CryptoKit
 struct Payload: Codable {
     var name: String?
     var memory: Memory?
-    var world: World
+    var year: Year
     var friends: Friends
 
+    /// One to remember (small).
     struct Memory: Codable {
         var kind: String
         var title: String
         var flag: String?
         var when: String
         var date: String?
-        var place: String?
-        var words: String?
         var photo: String?
         var focusX: Double?
         var focusY: Double?
-        var credit: String?
         var colors: [String]?
         var link: String
     }
 
-    struct World: Codable {
-        var countries: Int
-        var percent: Double
+    /// Your year in numbers (medium): counted the way Year Wrapped counts.
+    struct Year: Codable {
+        var year: Int
+        /// In the order they first came up this year.
+        var countries: [Country]
         var trips: Int
         var events: Int
-        var continents: Int
-        var codes: [String]
-        var home: String?
-        var latest: Latest?
+        /// Photos and videos added this year.
+        var memories: Int
         var link: String
 
-        struct Latest: Codable {
-            var code: String
-            var name: String
-            var flag: String?
-        }
+        struct Country: Codable { var code: String; var flag: String?; var name: String }
     }
 
+    /// Where your friends have been (large): the Explore map.
     struct Friends: Codable {
         var people: Int
         var countries: Int
         var codes: [Count]
-        var recent: [Trip]
-        var faces: [Face]
+        var top: [Top]
         var link: String
 
         struct Count: Codable { var code: String; var n: Int }
-        struct Trip: Codable {
-            var name: String
-            var code: String
-            var country: String
-            var flag: String?
-            var when: String
-            var avatar: String?
-        }
-        struct Face: Codable { var name: String; var avatar: String? }
+        struct Top: Codable { var code: String; var name: String; var flag: String?; var n: Int }
     }
 }
 
@@ -78,7 +64,7 @@ enum Loaded {
 enum Store {
     private static let server = URL(string: (Bundle.main.object(forInfoDictionaryKey: "ExpandiaXServer") as? String) ?? "https://expandiax.com")!
     private static var caches: URL { FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0] }
-    private static var cacheFile: URL { caches.appendingPathComponent("widget-payload.json") }
+    private static var cacheFile: URL { caches.appendingPathComponent("widget-payload-v2.json") }
 
     /// The three widgets ask at about the same time: one fetch serves them all for a while.
     static func load(maxAge: TimeInterval = 10 * 60) async -> Loaded {
