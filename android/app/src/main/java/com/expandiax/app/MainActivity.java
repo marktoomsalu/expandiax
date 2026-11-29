@@ -8,10 +8,11 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // The app's own native parts, before the bridge starts: World Connect,
-        // Discover my world (the photo scan) and Share to ExpandiaX.
+        // The app's own native parts, before the bridge starts: World Connect and
+        // Share to ExpandiaX. PhotoScanPlugin (Discover my world) stays out until it
+        // works without broad photo access, which Google Play refused; without it
+        // the website doesn't offer Discover my world on Android.
         registerPlugin(GlobeTouchPlugin.class);
-        registerPlugin(PhotoScanPlugin.class);
         registerPlugin(ShareInPlugin.class);
         super.onCreate(savedInstanceState);
         // Opened from the gallery's Share: what was shared.

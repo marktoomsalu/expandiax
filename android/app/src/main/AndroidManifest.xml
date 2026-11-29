@@ -82,14 +82,9 @@
     <!-- Knocking phones together for World Connect. -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
-    <!-- Discover my world (PhotoScanPlugin): when and where photos were taken,
-         read on the phone. Android 14 on can give access to only some photos. -->
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <!-- The place a photo was taken (Android hides it from apps without this). -->
-    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
+    <!-- No broad photo access (READ_MEDIA_IMAGES/VIDEO): Google Play refused it for
+         Discover my world (Nov 2026). Share to ExpandiaX needs none: the gallery
+         hands over just the shared photos. -->
 
     <!-- World Connect (GlobeTouchPlugin): Google Nearby Connections finds nearby
          phones over Bluetooth and Wi-Fi. Only while it's in use; nothing about

@@ -17,7 +17,8 @@ const QUIET = ["/touch", "/start", "/sign-in", "/sign-up", "/onboarding", "/join
 
 /**
  * In an older app, once the store has a newer version (iPhone 1.2 or later,
- * Android 1.3 or later): what's new in it, Discover my world, and "Update" to
+ * Android 1.3 or later): what's new in it (Discover my world; on Android,
+ * Share to ExpandiaX from the gallery), and "Update" to
  * the App Store or Google Play. "Later" waits a few days. Never before the new
  * version is out (not during review or testing), and never in the newest app.
  * `preview`: open, for design previews only.
@@ -90,11 +91,19 @@ export function UpdatePrompt({ preview = false }: { preview?: boolean }) {
         </div>
         <p className="mt-5 text-xs font-semibold uppercase tracking-[0.22em] text-white/55">A new version is here</p>
         <h2 id="update-h" className="mt-2 font-serif text-3xl leading-tight">
-          Discover <span className="italic text-[#ff8cc6]">my world</span>
+          {android ? (
+            <>
+              Straight from <span className="italic text-[#ff8cc6]">your gallery</span>
+            </>
+          ) : (
+            <>
+              Discover <span className="italic text-[#ff8cc6]">my world</span>
+            </>
+          )}
         </h2>
         <p className="mx-auto mt-3 max-w-xs text-white/75">
           {android
-            ? "Your trips, concerts and matches, found automatically in your photos in seconds. And share from your gallery straight to a trip. Update ExpandiaX to try it."
+            ? "Share photos and videos from your gallery straight to a trip or an event. Update ExpandiaX to try it."
             : "Your trips, concerts and matches, found automatically in your camera roll in seconds. Update ExpandiaX to try it."}
         </p>
         <a
