@@ -45,6 +45,8 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
     title: "ExpandiaX",
   },
+  // Pinterest: proves expandiax.com is ours (claimed website).
+  other: { "p:domain_verify": "f182291b27720fa5210f1b73a1c18ef6" },
 };
 
 export const viewport: Viewport = {
