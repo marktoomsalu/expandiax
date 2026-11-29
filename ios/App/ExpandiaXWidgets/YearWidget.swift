@@ -1,7 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-// Your year in numbers (medium): this year's countries, trips and memories,
+// Your year in numbers (medium): this year's countries, trips and events,
 // and every country of the year as a flag pin on the map.
 
 struct YearEntry: TimelineEntry {
@@ -42,7 +42,7 @@ struct YearWidget: Widget {
             YearView(entry: entry)
         }
         .configurationDisplayName("Your year in numbers")
-        .description("This year's countries, trips and memories, with a pin for every country.")
+        .description("This year's countries, trips and events, with a pin for every country.")
         .supportedFamilies([.systemMedium])
         .contentMarginsDisabled()
     }
@@ -84,7 +84,7 @@ private struct YearCard: View {
                         .padding(.bottom, 8)
                     Number(value: y.countries.count, word: y.countries.count == 1 ? "country" : "countries")
                     Number(value: y.trips, word: y.trips == 1 ? "trip" : "trips")
-                    Number(value: y.memories, word: y.memories == 1 ? "memory" : "memories")
+                    Number(value: y.events, word: y.events == 1 ? "event" : "events")
                     Spacer(minLength: 0)
                 }
                 .padding(16)

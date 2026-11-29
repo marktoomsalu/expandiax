@@ -33,8 +33,8 @@ struct Payload: Codable {
         var countries: [Country]
         var trips: Int
         var events: Int
-        /// Photos and videos added this year.
-        var memories: Int
+        /// Photos and videos added this year (sent for build 23; not shown).
+        var memories: Int?
         var link: String
 
         struct Country: Codable { var code: String; var flag: String?; var name: String }
