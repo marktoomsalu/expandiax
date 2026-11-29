@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import WidgetKit
 
 /// The app's window, the way iOS 27 requires of apps built with its SDK (the
 /// UIScene life cycle: without it they stop at launch). The window and its
@@ -30,5 +31,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // A Universal Link (expandiax.com) while running.
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, continue: userActivity, restorationHandler: { _ in })
+    }
+
+    // Leaving the app: whatever they just added (a trip, a country) shows on their widgets.
+    func sceneWillResignActive(_ scene: UIScene) {
+        WidgetCenter.shared.reloadAllTimelines()
     }
 }

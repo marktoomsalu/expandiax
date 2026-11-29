@@ -8,9 +8,11 @@
 
 /* Begin PBXBuildFile section */
 		0CB6312B8C86E82F3B053F20 /* ShareModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EE23BF7C2C5B0B6A4212EE6 /* ShareModel.swift */; };
+		0FA712C689B6DF14B6746B43 /* WidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0930DECDFB390251321AF6B /* WidgetData.swift */; };
 		201CEE9C6443A35B236EE247 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4496C2B4902BE37525C9751C /* Foundation.framework */; };
 		25336AF7686E2E8609DFCBF7 /* ShareBridgePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BC1B7B2FF23ACEA93E22485 /* ShareBridgePlugin.swift */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
+		3E809A3D8729F4A6E574061B /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 728F91AEDAF2E4DF6EE5A616 /* Theme.swift */; };
 		41595DB3A861665B5ECC469C /* ShareKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C7330A953CC1F89F3578DB /* ShareKeychain.swift */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
@@ -18,13 +20,21 @@
 		504EC30D1FED79650016851F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30B1FED79650016851F /* Main.storyboard */; };
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
+		505E70A772E56EFE88DD2C30 /* WorldWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E464CDBD554599553116FB4 /* WorldWidget.swift */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		6B3B048C77D174EF519CC349 /* ShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 085D83EF72D32DE801CE870A /* ShareView.swift */; };
+		788A7DAB78C0E06A9F6C3C87 /* Geo.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEC355915AECED9A82370179 /* Geo.swift */; };
+		7A8DA5C0027E2DF418E3B555 /* ExpandiaXWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E113DA6630E768F138007248 /* ExpandiaXWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		89325FE4702FD5B07D95E21C /* ShareKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C7330A953CC1F89F3578DB /* ShareKeychain.swift */; };
+		9738BEDC4659644F9B4E808E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5272EE9FF0E0EBCE5783469F /* Assets.xcassets */; };
+		9F319930E2E4A5B09D0F36F6 /* FriendsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CC7652A21E35EA4CB172501 /* FriendsWidget.swift */; };
+		A200DBB906AFF47273145B29 /* MemoryWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DF791EC6461089C571AC624 /* MemoryWidget.swift */; };
 		B747E650302E57CA0029AED0 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B747E64F302E57CA0029AED0 /* StoreKit.framework */; };
 		B7FFD4063023EBE400D0B93B /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B7FFD4053023EBE400D0B93B /* GoogleService-Info.plist */; };
 		B7FFD4093024D07700D0B93B /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = B7FFD4083024D07700D0B93B /* FirebaseCore */; };
 		B7FFD40B3024D07700D0B93B /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = B7FFD40A3024D07700D0B93B /* FirebaseMessaging */; };
 		B7FFD40D3024D0B000D0B93B /* FcmTokenPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7FFD40C3024D0B000D0B93B /* FcmTokenPlugin.swift */; };
+		C0F0130CE15EBD9C170E6BFF /* Sample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8144EDB4112AEE87834B6924 /* Sample.swift */; };
 		C19854CE6542339C913008CC /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C6456746BDBE810914F5DC0D /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C1A0B0C22EF0A00100A1B2C3 /* GlobeTouchPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0B0C12EF0A00100A1B2C3 /* GlobeTouchPlugin.swift */; };
 		C840D7397C5B8193A83CFA99 /* ShareKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C7330A953CC1F89F3578DB /* ShareKeychain.swift */; };
@@ -32,6 +42,9 @@
 		D2B1C0E22EF0B00100B2C3D4 /* PhotoScanPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2B1C0E12EF0B00100B2C3D4 /* PhotoScanPlugin.swift */; };
 		D2B1C0F22EF0B00100B2C3D4 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2B1C0F12EF0B00100B2C3D4 /* SceneDelegate.swift */; };
 		D3EDF451C41A478AED2D5D65 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41F3F8E8A5F406EE39ADCBE1 /* ShareViewController.swift */; };
+		F0DCD28762518A7B27D39EA0 /* ExpandiaXWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = C895B213C3B2CF7434FCF6A2 /* ExpandiaXWidgets.swift */; };
+		F997E53CAB2144E600B4B5A3 /* countries.json in Resources */ = {isa = PBXBuildFile; fileRef = 5C5DFA1DCEDA263EE9CF6040 /* countries.json */; };
+		FECB15D70BD741C244A7BC1B /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4496C2B4902BE37525C9751C /* Foundation.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,6 +54,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = D9FDE5449A116F7FAD6A5F37;
 			remoteInfo = ShareExtension;
+		};
+		CF35C0D4BA4C2504B5BFBD6E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6B6D8E64E0E34E6A719C3AF7;
+			remoteInfo = ExpandiaXWidgets;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -52,6 +72,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				C19854CE6542339C913008CC /* ShareExtension.appex in Embed Foundation Extensions */,
+				7A8DA5C0027E2DF418E3B555 /* ExpandiaXWidgets.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -59,11 +80,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		038C61D7FD19F9CFB8E7E241 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		085D83EF72D32DE801CE870A /* ShareView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareView.swift; sourceTree = "<group>"; };
 		0CA49A5C91C3124CE1A7C88A /* ShareExtension.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
 		2EE23BF7C2C5B0B6A4212EE6 /* ShareModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareModel.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
+		35399911D979C0A2E1FBEA5B /* ExpandiaXWidgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ExpandiaXWidgets.entitlements; sourceTree = "<group>"; };
 		3BC1B7B2FF23ACEA93E22485 /* ShareBridgePlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareBridgePlugin.swift; sourceTree = "<group>"; };
+		3DF791EC6461089C571AC624 /* MemoryWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MemoryWidget.swift; sourceTree = "<group>"; };
 		41F3F8E8A5F406EE39ADCBE1 /* ShareViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		4496C2B4902BE37525C9751C /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
@@ -74,7 +98,13 @@
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		5272EE9FF0E0EBCE5783469F /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5C5DFA1DCEDA263EE9CF6040 /* countries.json */ = {isa = PBXFileReference; includeInIndex = 1; path = countries.json; sourceTree = "<group>"; };
+		728F91AEDAF2E4DF6EE5A616 /* Theme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		7CC7652A21E35EA4CB172501 /* FriendsWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FriendsWidget.swift; sourceTree = "<group>"; };
+		8144EDB4112AEE87834B6924 /* Sample.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Sample.swift; sourceTree = "<group>"; };
 		86C7330A953CC1F89F3578DB /* ShareKeychain.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareKeychain.swift; sourceTree = "<group>"; };
+		8E464CDBD554599553116FB4 /* WorldWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorldWidget.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		B747E64F302E57CA0029AED0 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		B760EE5530226CA600810CEB /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
@@ -82,10 +112,14 @@
 		B7FFD40C3024D0B000D0B93B /* FcmTokenPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FcmTokenPlugin.swift; sourceTree = "<group>"; };
 		C1A0B0C12EF0A00100A1B2C3 /* GlobeTouchPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobeTouchPlugin.swift; sourceTree = "<group>"; };
 		C6456746BDBE810914F5DC0D /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C895B213C3B2CF7434FCF6A2 /* ExpandiaXWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExpandiaXWidgets.swift; sourceTree = "<group>"; };
+		CEC355915AECED9A82370179 /* Geo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Geo.swift; sourceTree = "<group>"; };
+		D0930DECDFB390251321AF6B /* WidgetData.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetData.swift; sourceTree = "<group>"; };
 		D2B1C0D12EF0B00100B2C3D4 /* PhotoPickerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPickerPlugin.swift; sourceTree = "<group>"; };
 		D2B1C0E12EF0B00100B2C3D4 /* PhotoScanPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoScanPlugin.swift; sourceTree = "<group>"; };
 		D2B1C0F12EF0B00100B2C3D4 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		DAEC5C1E890619731143E323 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		E113DA6630E768F138007248 /* ExpandiaXWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ExpandiaXWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -108,6 +142,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F3BB6DF1450DF267941FB515 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FECB15D70BD741C244A7BC1B /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -122,6 +164,26 @@
 			);
 			name = ShareExtension;
 			path = ShareExtension;
+			sourceTree = "<group>";
+		};
+		150BE8AC24F803DE071FC51C /* ExpandiaXWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				C895B213C3B2CF7434FCF6A2 /* ExpandiaXWidgets.swift */,
+				728F91AEDAF2E4DF6EE5A616 /* Theme.swift */,
+				D0930DECDFB390251321AF6B /* WidgetData.swift */,
+				CEC355915AECED9A82370179 /* Geo.swift */,
+				3DF791EC6461089C571AC624 /* MemoryWidget.swift */,
+				8E464CDBD554599553116FB4 /* WorldWidget.swift */,
+				7CC7652A21E35EA4CB172501 /* FriendsWidget.swift */,
+				5272EE9FF0E0EBCE5783469F /* Assets.xcassets */,
+				5C5DFA1DCEDA263EE9CF6040 /* countries.json */,
+				038C61D7FD19F9CFB8E7E241 /* Info.plist */,
+				35399911D979C0A2E1FBEA5B /* ExpandiaXWidgets.entitlements */,
+				8144EDB4112AEE87834B6924 /* Sample.swift */,
+			);
+			name = ExpandiaXWidgets;
+			path = ExpandiaXWidgets;
 			sourceTree = "<group>";
 		};
 		3F78A80137DD2541D1F609C4 /* Shared */ = {
@@ -142,6 +204,7 @@
 				504EC3051FED79650016851F /* Products */,
 				3F78A80137DD2541D1F609C4 /* Shared */,
 				0D1F854CBA6D25509F1D0B3D /* ShareExtension */,
+				150BE8AC24F803DE071FC51C /* ExpandiaXWidgets */,
 			);
 			sourceTree = "<group>";
 		};
@@ -150,6 +213,7 @@
 			children = (
 				504EC3041FED79650016851F /* ExpandiaX.app */,
 				C6456746BDBE810914F5DC0D /* ShareExtension.appex */,
+				E113DA6630E768F138007248 /* ExpandiaXWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -210,6 +274,7 @@
 			);
 			dependencies = (
 				42237883B41C4834C41E6E71 /* PBXTargetDependency */,
+				A94B78A653D8CE2D3C4F6C0A /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -220,6 +285,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* ExpandiaX.app */;
 			productType = "com.apple.product-type.application";
+		};
+		6B6D8E64E0E34E6A719C3AF7 /* ExpandiaXWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AF876BEA00474DEEC62A9BBF /* Build configuration list for PBXNativeTarget "ExpandiaXWidgets" */;
+			buildPhases = (
+				4020B06ABFD7E23EA8983FE5 /* Sources */,
+				F3BB6DF1450DF267941FB515 /* Frameworks */,
+				00246F9C1992389DA4F3848E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ExpandiaXWidgets;
+			productName = ExpandiaXWidgets;
+			productReference = E113DA6630E768F138007248 /* ExpandiaXWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		D9FDE5449A116F7FAD6A5F37 /* ShareExtension */ = {
 			isa = PBXNativeTarget;
@@ -273,11 +355,21 @@
 			targets = (
 				504EC3031FED79650016851F /* App */,
 				D9FDE5449A116F7FAD6A5F37 /* ShareExtension */,
+				6B6D8E64E0E34E6A719C3AF7 /* ExpandiaXWidgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		00246F9C1992389DA4F3848E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9738BEDC4659644F9B4E808E /* Assets.xcassets in Resources */,
+				F997E53CAB2144E600B4B5A3 /* countries.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3021FED79650016851F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -302,6 +394,22 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		4020B06ABFD7E23EA8983FE5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F0DCD28762518A7B27D39EA0 /* ExpandiaXWidgets.swift in Sources */,
+				3E809A3D8729F4A6E574061B /* Theme.swift in Sources */,
+				0FA712C689B6DF14B6746B43 /* WidgetData.swift in Sources */,
+				788A7DAB78C0E06A9F6C3C87 /* Geo.swift in Sources */,
+				A200DBB906AFF47273145B29 /* MemoryWidget.swift in Sources */,
+				505E70A772E56EFE88DD2C30 /* WorldWidget.swift in Sources */,
+				9F319930E2E4A5B09D0F36F6 /* FriendsWidget.swift in Sources */,
+				89325FE4702FD5B07D95E21C /* ShareKeychain.swift in Sources */,
+				C0F0130CE15EBD9C170E6BFF /* Sample.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3001FED79650016851F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -337,6 +445,12 @@
 			target = D9FDE5449A116F7FAD6A5F37 /* ShareExtension */;
 			targetProxy = 4EEF21A1B8CEA266506A1917 /* PBXContainerItemProxy */;
 		};
+		A94B78A653D8CE2D3C4F6C0A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = ExpandiaXWidgets;
+			target = 6B6D8E64E0E34E6A719C3AF7 /* ExpandiaXWidgets */;
+			targetProxy = CF35C0D4BA4C2504B5BFBD6E /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
@@ -359,6 +473,36 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		055239485E569E41F1F31BB6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = ExpandiaXWidgets/ExpandiaXWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 22;
+				DEVELOPMENT_TEAM = DLT7RVX2J5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ExpandiaXWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.expandiax.travelapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		4F6FEAD2182F00CACC1140FC /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -366,7 +510,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 22;
 				DEVELOPMENT_TEAM = DLT7RVX2J5;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ShareExtension/Info.plist;
@@ -376,7 +520,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.expandiax.travelapp.share;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -503,7 +647,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 22;
 				DEVELOPMENT_TEAM = DLT7RVX2J5;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -511,7 +655,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.expandiax.travelapp;
 				PRODUCT_NAME = ExpandiaX;
@@ -527,7 +671,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 22;
 				DEVELOPMENT_TEAM = DLT7RVX2J5;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -535,7 +679,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.expandiax.travelapp;
 				PRODUCT_NAME = ExpandiaX;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
@@ -544,6 +688,35 @@
 			};
 			name = Release;
 		};
+		54C18BD564E9CD7C6EF6B65D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = ExpandiaXWidgets/ExpandiaXWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 22;
+				DEVELOPMENT_TEAM = DLT7RVX2J5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ExpandiaXWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.expandiax.travelapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		553668AFD2A65285FD672AC9 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -551,7 +724,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 22;
 				DEVELOPMENT_TEAM = DLT7RVX2J5;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ShareExtension/Info.plist;
@@ -561,7 +734,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.expandiax.travelapp.share;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -599,6 +772,15 @@
 			buildConfigurations = (
 				553668AFD2A65285FD672AC9 /* Release */,
 				4F6FEAD2182F00CACC1140FC /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AF876BEA00474DEEC62A9BBF /* Build configuration list for PBXNativeTarget "ExpandiaXWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				055239485E569E41F1F31BB6 /* Release */,
+				54C18BD564E9CD7C6EF6B65D /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

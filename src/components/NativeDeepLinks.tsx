@@ -37,6 +37,19 @@ export function NativeDeepLinks() {
       window.location.href = url;
     });
 
+    // A Home Screen widget tapped while the app was closed: the app starts on
+    // its usual page, so go where the widget pointed (it marks its links
+    // ?from=widget). While running, the listener above already does this.
+    App.getLaunchUrl()
+      .then((launch) => {
+        const url = launch?.url;
+        if (!url || !url.includes("from=widget")) return;
+        const target = new URL(url);
+        if (target.origin !== window.location.origin) return;
+        if (target.pathname + target.search !== window.location.pathname + window.location.search) window.location.href = target.pathname + target.search;
+      })
+      .catch(() => {});
+
     return () => {
       listener.then((l) => l.remove());
     };

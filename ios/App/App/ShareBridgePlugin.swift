@@ -1,5 +1,6 @@
 import Foundation
 import Capacitor
+import WidgetKit
 
 /// Share to ExpandiaX (build 19 on): the website, signed in, hands the app a
 /// share key for the Share button's sheet (see ShareKeychain), and takes it
@@ -24,13 +25,17 @@ public class ShareBridgePlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("token and userId are needed")
             return
         }
-        call.resolve(["saved": ShareKeychain.save(.init(token: token, userId: userId))])
+        let saved = ShareKeychain.save(.init(token: token, userId: userId))
+        // The Home Screen widgets sign in with the same key: show this account now.
+        WidgetCenter.shared.reloadAllTimelines()
+        call.resolve(["saved": saved])
     }
 
     /// Returns the key it had, so the website can switch it off on the server too.
     @objc func clearKey(_ call: CAPPluginCall) {
         let had = ShareKeychain.read()?.token
         ShareKeychain.clear()
+        WidgetCenter.shared.reloadAllTimelines()
         call.resolve(["token": had ?? NSNull()])
     }
 }
