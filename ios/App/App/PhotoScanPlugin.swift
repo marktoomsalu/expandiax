@@ -264,13 +264,16 @@ public class PhotoScanPlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// The photos taken on the given days (yyyy-MM-dd, local to where each
     /// was taken), oldest first: for adding a trip's or an event's own photos
-    /// straight from its days (build 15 on). Photos only, no screenshots.
+    /// straight from its days (build 15 on). No screenshots. With `videos`
+    /// (build 25 on), that day's videos too ("v": true, "dur": seconds): at a
+    /// concert they matter most.
     @objc func photosBetween(_ call: CAPPluginCall) {
         guard let fromDay = call.getString("from"), let toDay = call.getString("to") else {
             call.reject("from and to are needed")
             return
         }
         let limit = max(1, min(2000, call.getInt("limit") ?? 600))
+        let withVideos = call.getBool("videos") ?? false
         DispatchQueue.global(qos: .userInitiated).async {
             let day = DateFormatter()
             day.calendar = Calendar(identifier: .gregorian)
@@ -289,10 +292,13 @@ public class PhotoScanPlugin: CAPPlugin, CAPBridgedPlugin {
             // A day on either side: local time can be up to 14 hours from UTC.
             let options = PHFetchOptions()
             options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
-            options.predicate = NSPredicate(
-                format: "mediaType == %d AND creationDate >= %@ AND creationDate < %@",
-                PHAssetMediaType.image.rawValue, from.addingTimeInterval(-86_400) as NSDate, to.addingTimeInterval(2 * 86_400) as NSDate
-            )
+            let kinds = withVideos
+                ? NSPredicate(format: "mediaType == %d || mediaType == %d", PHAssetMediaType.image.rawValue, PHAssetMediaType.video.rawValue)
+                : NSPredicate(format: "mediaType == %d", PHAssetMediaType.image.rawValue)
+            options.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+                kinds,
+                NSPredicate(format: "creationDate >= %@ AND creationDate < %@", from.addingTimeInterval(-86_400) as NSDate, to.addingTimeInterval(2 * 86_400) as NSDate),
+            ])
             options.includeAssetSourceTypes = [.typeUserLibrary, .typeiTunesSynced]
             let assets = PHAsset.fetchAssets(with: options)
             let offsetHere = Double(TimeZone.current.secondsFromGMT())
@@ -305,6 +311,10 @@ public class PhotoScanPlugin: CAPPlugin, CAPBridgedPlugin {
                 let d = day.string(from: local)
                 guard d >= fromDay && d <= toDay else { return }
                 var item: [String: Any] = ["id": asset.localIdentifier, "t": stamp.string(from: local), "f": asset.isFavorite]
+                if asset.mediaType == .video {
+                    item["v"] = true
+                    item["dur"] = Int(asset.duration.rounded())
+                }
                 if let c = c, CLLocationCoordinate2DIsValid(c) {
                     item["la"] = c.latitude
                     item["ln"] = c.longitude

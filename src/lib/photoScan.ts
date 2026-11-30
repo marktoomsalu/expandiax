@@ -18,12 +18,12 @@ interface PhotoScanNative {
   chooseMore(): Promise<void>;
   scan(): Promise<{ total: number; located: number; places: ScanPlace[]; moments?: ScanMoment[] }>;
   images(options: { ids: string[]; size: number; quality?: number }): Promise<{ images: Record<string, string> }>;
-  photosBetween(options: { from: string; to: string; limit?: number }): Promise<{ photos: DayPhoto[] }>;
+  photosBetween(options: { from: string; to: string; limit?: number; videos?: boolean }): Promise<{ photos: DayPhoto[] }>;
   addListener(event: "progress", fn: (e: { done: number; total: number; located: number }) => void): Promise<PluginListenerHandle>;
 }
 
-/** A photo from a given day: its library id, when (near local time, yyyy-mm-ddThh:mm), a favourite or not, where. */
-export type DayPhoto = { id: string; t: string; f: boolean; la?: number; ln?: number };
+/** A photo (or, with `videos`, a video: v, dur in seconds) from a given day: its library id, when (near local time, yyyy-mm-ddThh:mm), a favourite or not, where. */
+export type DayPhoto = { id: string; t: string; f: boolean; la?: number; ln?: number; v?: boolean; dur?: number };
 
 const Native = registerPlugin<PhotoScanNative>("PhotoScan");
 
@@ -37,13 +37,17 @@ export const askPhotoAccess = () => Native.requestAccess().then((r) => r.status)
 export const openAppSettings = () => Native.openSettings();
 export const chooseMorePhotos = () => Native.chooseMore();
 
-/** The photos taken on these days (build 15 on); null where the app can't (older builds, no access). */
-export async function photosBetween(from: string, to: string): Promise<DayPhoto[] | null> {
+/**
+ * The photos taken on these days (build 15 on), and with `videos` the videos
+ * too (build 25 on; older builds just leave them out); null where the app
+ * can't (older builds, no access).
+ */
+export async function photosBetween(from: string, to: string, opts: { videos?: boolean } = {}): Promise<DayPhoto[] | null> {
   if (!canScanPhotos()) return null;
   try {
     const status = await photoAccess();
     if (status !== "full" && status !== "limited") return null;
-    return (await Native.photosBetween({ from, to })).photos;
+    return (await Native.photosBetween({ from, to, ...(opts.videos ? { videos: true } : {}) })).photos;
   } catch {
     return null;
   }

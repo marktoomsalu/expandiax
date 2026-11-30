@@ -8,7 +8,9 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor
 
 interface PhotoPickerNative {
   pick(options: { limit: number; videos?: boolean; videoQuality?: "standard" | "hd" }): Promise<{ items: { id: string }[] }>;
-  features(): Promise<{ videos?: boolean }>;
+  /** Build 25 on: library items by id (PhotoScan.photosBetween), handed over like picked ones. */
+  load(options: { ids: string[]; videoQuality?: "standard" | "hd" }): Promise<{ items: { id: string }[] }>;
+  features(): Promise<{ videos?: boolean; load?: boolean }>;
   addListener(event: "progress", fn: (e: { id: string; fraction: number }) => void): Promise<PluginListenerHandle>;
   addListener(event: "chunk", fn: (e: { id: string; index: number; data: string }) => void): Promise<PluginListenerHandle>;
   addListener(event: "loaded", fn: (e: { id: string; name: string; data?: string; type?: string; chunked?: boolean; chunks?: number }) => void): Promise<PluginListenerHandle>;
@@ -21,14 +23,19 @@ export const hasNativePhotoPicker = () => Capacitor.getPlatform() === "ios" && C
 
 export type PickProgress = { total: number; done: number; fraction: number };
 
-let videoSupport: Promise<boolean> | null = null;
+let features: Promise<{ videos?: boolean; load?: boolean }> | null = null;
+const pickerFeatures = () => (features ??= Native.features().catch((): { videos?: boolean; load?: boolean } => ({})));
+
 /** Whether this app build's picker can also pick videos (build 11 on); older ones only do photos. */
 export function nativePickerTakesVideos(): Promise<boolean> {
   if (!hasNativePhotoPicker()) return Promise.resolve(false);
-  videoSupport ??= Native.features()
-    .then((f) => !!f.videos)
-    .catch(() => false);
-  return videoSupport;
+  return pickerFeatures().then((f) => !!f.videos);
+}
+
+/** Whether this build can hand over library items by id, videos included (build 25 on). */
+export function nativeLibraryLoad(): Promise<boolean> {
+  if (!hasNativePhotoPicker()) return Promise.resolve(false);
+  return pickerFeatures().then((f) => !!f.load);
 }
 
 function bytesOf(base64: string): Uint8Array {
@@ -47,12 +54,26 @@ function toFile(name: string, base64: string): File {
  * picker closes (with how many were chosen); the returned promise resolves
  * with the photos once they've all arrived (failed ones left out).
  */
-export async function pickNativePhotos(
+export function pickNativePhotos(
   limit: number,
   onPicked: (count: number) => void,
   onProgress: (p: PickProgress) => void,
   /** Videos too (only for builds whose picker takes them: nativePickerTakesVideos). */
   opts: { videos?: boolean; videoQuality?: "standard" | "hd" } = {}
+): Promise<{ files: File[]; failed: number }> {
+  return receive(() => Native.pick({ limit, ...(opts.videos ? { videos: true, videoQuality: opts.videoQuality ?? "standard" } : {}) }), onPicked, onProgress);
+}
+
+/** Library items by id (the day's photos and videos), as files ready to upload (build 25 on: nativeLibraryLoad). */
+export function loadLibraryItems(ids: string[], onProgress: (p: PickProgress) => void, videoQuality: "standard" | "hd" = "standard"): Promise<{ files: File[]; failed: number }> {
+  return receive(() => Native.load({ ids, videoQuality }), () => {}, onProgress);
+}
+
+/** Starts a pick or a load, and gathers what the phone hands over. */
+async function receive(
+  start: () => Promise<{ items: { id: string }[] }>,
+  onPicked: (count: number) => void,
+  onProgress: (p: PickProgress) => void
 ): Promise<{ files: File[]; failed: number }> {
   const fractions = new Map<string, number>();
   // A video arrives in pieces, in order, then "loaded" says it's all there.
@@ -96,7 +117,7 @@ export async function pickNativePhotos(
     }),
   ]);
   try {
-    const { items } = await Native.pick({ limit, ...(opts.videos ? { videos: true, videoQuality: opts.videoQuality ?? "standard" } : {}) });
+    const { items } = await start();
     ids = items.map((i) => i.id);
     onPicked(ids.length);
     if (!ids.length) return { files: [], failed: 0 };

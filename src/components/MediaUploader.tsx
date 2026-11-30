@@ -3,7 +3,7 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Camera as CameraIcon, ImagePlus, Loader2, MapPin, Move, Trash2 } from "lucide-react";
+import { Camera as CameraIcon, ChevronRight, Images, ImagePlus, Loader2, MapPin, Move, Trash2 } from "lucide-react";
 import { Camera } from "@capacitor/camera";
 import { createClient } from "@/lib/supabase/client";
 import { classifyFile, focalPosition, validateFile } from "@/lib/media";
@@ -76,6 +76,8 @@ export function MediaUploader(props: Props) {
   // Tapped: full screen, to write its caption, turn or crop it.
   const [editing, setEditing] = useState<MediaItem | null>(null);
   const [addedPlaces, setAddedPlaces] = useState<string[]>([]);
+  // What the day panel found on the phone: with some, the library card says "didn't find it?".
+  const [dayFound, setDayFound] = useState(0);
   // The app's own picker (build 10+): it closes at once and photos follow from iCloud.
   const nativePicker = useSyncExternalStore(never, hasNativePhotoPicker, () => false);
   const [fetching, setFetching] = useState<PickProgress | null>(null);
@@ -316,9 +318,56 @@ export function MediaUploader(props: Props) {
     </span>
   );
 
+  /**
+   * The whole library, as one inviting card. After the day panel it says what
+   * it's for: the one they didn't find there. On the web it's a plain file
+   * input: browsers hand it to the system's own picker (Photos, Files, camera).
+   */
+  const libraryCard = () => {
+    const none = photoRemaining <= 0 && (!(nativePicker ? nativeVideos : true) || videoRemaining <= 0);
+    const title = dayFound > 0 ? "Didn't find the photo or video you were looking for?" : nativePicker && !nativeVideos ? "Add photos" : "Add photos or videos";
+    const line = dayFound > 0 ? "Look through all your photos and videos" : native ? "From your photo library" : "From your device";
+    const inner = (
+      <>
+        <span className="gradient-travel flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white shadow-[0_6px_18px_-6px_rgba(250,81,162,0.7)]">
+          {dayFound > 0 ? <Images size={20} aria-hidden /> : <ImagePlus size={20} aria-hidden />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-serif text-[17px] leading-snug">{title}</span>
+          <span className="mt-0.5 block text-sm font-medium text-accent">{line}</span>
+        </span>
+        <ChevronRight size={18} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
+      </>
+    );
+    const card = cn(
+      "group flex w-full items-center gap-3.5 rounded-2xl border border-line bg-surface p-4 text-left shadow-sm transition-colors hover:border-accent",
+      none && "pointer-events-none opacity-40"
+    );
+    return nativePicker ? (
+      <button type="button" onClick={() => void pickNative()} className={card}>
+        {inner}
+      </button>
+    ) : (
+      <label htmlFor={`${table}-media-input`} className={cn(card, "cursor-pointer")}>
+        {inner}
+      </label>
+    );
+  };
+
   return (
     <section>
-      {props.days && photoRemaining > 0 && <PhoneDayPhotos from={props.days.from} to={props.days.to} remaining={photoRemaining} onAdd={addAndUpload} />}
+      {props.days && (photoRemaining > 0 || videoRemaining > 0) && (
+        <PhoneDayPhotos
+          from={props.days.from}
+          to={props.days.to}
+          photosLeft={Math.max(0, photoRemaining)}
+          videosLeft={Math.max(0, videoRemaining)}
+          videoQuality={videoQuality}
+          onAdd={addAndUpload}
+          onFound={setDayFound}
+        />
+      )}
+      {!tiles && dayFound > 0 && <div className="mb-5">{libraryCard()}</div>}
       {tiles && (
         <div className="mb-5 grid grid-cols-2 gap-2.5 sm:gap-3">
           {native ? (
@@ -519,7 +568,8 @@ export function MediaUploader(props: Props) {
           onChange={(e) => pickFiles(e.target.files)}
         />
         {!tiles && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="space-y-2.5">
+            {!(dayFound > 0) && libraryCard()}
             {native && (
               <button
                 type="button"
@@ -530,35 +580,10 @@ export function MediaUploader(props: Props) {
                 Take photo
               </button>
             )}
-            {/*
-              Deliberately a plain file input on native too, not
-              @capacitor/camera's gallery picker: WKWebView/Android WebView
-              already hand file inputs off to the native picker sheet (Photos
-              + Browse/Files app + Take Photo), so this loses nothing while
-              gaining folder browsing and skipping the extra webPath fetch+blob
-              round trip the Camera plugin needs per photo — that conversion
-              was the main source of the native picker feeling slower than web.
-            */}
-            {nativePicker ? (
-              <button type="button" onClick={() => void pickNative()} className={cn("btn-ghost !py-2 text-sm", photoRemaining <= 0 && (!nativeVideos || videoRemaining <= 0) && "pointer-events-none opacity-40")}>
-                <ImagePlus size={16} />
-                {nativeVideos ? "Add photos or videos" : "Add photos"}
-              </button>
-            ) : (
-              <label
-                htmlFor={`${table}-media-input`}
-                className={cn(
-                  "btn-ghost cursor-pointer !py-2 text-sm",
-                  photoRemaining <= 0 && videoRemaining <= 0 && "pointer-events-none opacity-40"
-                )}
-              >
-                <ImagePlus size={16} />
-                Add photos or videos
-              </label>
-            )}
           </div>
         )}
-        <span className={cn("text-xs text-muted", !tiles && "ml-3")}>JPEG/PNG/WebP up to 10 MB, or MP4/WebM/MOV up to 300 MB</span>
+        {/* In the app its picker makes photos and videos the right size; on the web, the limits. */}
+        {!nativePicker && <p className="mt-2 text-xs text-muted">JPEG/PNG/WebP up to 10 MB, or MP4/WebM/MOV up to 300 MB</p>}
       </div>
 
       {error && (

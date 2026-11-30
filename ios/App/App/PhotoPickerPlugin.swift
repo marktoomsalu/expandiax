@@ -26,12 +26,95 @@ public class PhotoPickerPlugin: CAPPlugin, CAPBridgedPlugin, PHPickerViewControl
     public let jsName = "PhotoPicker"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "pick", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "load", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "features", returnType: CAPPluginReturnPromise)
     ]
 
     /// What this build's picker can do, so the website knows (older builds don't have this).
+    /// "load" (build 25 on): photos and videos by their library id, without the picker.
     @objc func features(_ call: CAPPluginCall) {
-        call.resolve(["videos": true])
+        call.resolve(["videos": true, "load": true])
+    }
+
+    // MARK: Straight from the library (the day's photos and videos)
+
+    /// The given library items (ids from PhotoScan.photosBetween), handed over
+    /// exactly as picked ones are: photos upload-ready with their EXIF and GPS,
+    /// videos made ready as `videoQuality` says. Answers at once with the ids;
+    /// progress, chunk, loaded and failed follow per item.
+    @objc func load(_ call: CAPPluginCall) {
+        let ids = call.getArray("ids", String.self) ?? []
+        let hd = call.getString("videoQuality") == "hd"
+        call.resolve(["items": ids.map { ["id": $0] }])
+        let assets = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil)
+        var found = Set<String>()
+        assets.enumerateObjects { asset, index, _ in
+            found.insert(asset.localIdentifier)
+            if asset.mediaType == .video {
+                self.loadLibraryVideo(asset, index: index, hd: hd)
+            } else {
+                self.loadLibraryPhoto(asset, index: index)
+            }
+        }
+        for id in ids where !found.contains(id) {
+            send("failed", ["id": id, "message": "That one isn't on this phone any more."])
+        }
+    }
+
+    private func loadLibraryPhoto(_ asset: PHAsset, index: Int) {
+        let id = asset.localIdentifier
+        let options = PHImageRequestOptions()
+        options.isNetworkAccessAllowed = true
+        options.deliveryMode = .highQualityFormat
+        options.version = .current
+        options.progressHandler = { [weak self] p, _, _, _ in
+            self?.send("progress", ["id": id, "fraction": p * 0.9])
+        }
+        PHImageManager.default().requestImageDataAndOrientation(for: asset, options: options) { [weak self] data, _, _, _ in
+            guard let self = self else { return }
+            guard let data = data else {
+                self.send("failed", ["id": id, "message": "Couldn't read this photo."])
+                return
+            }
+            // Through a file, like a picked one, so it's made ready the same way.
+            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("lib-\(UUID().uuidString)")
+            defer { try? FileManager.default.removeItem(at: tmp) }
+            guard (try? data.write(to: tmp)) != nil, let ready = Self.uploadReady(tmp) else {
+                self.send("failed", ["id": id, "message": "Couldn't read this photo."])
+                return
+            }
+            self.send("loaded", ["id": id, "name": "photo-\(index + 1).jpg", "data": ready.base64EncodedString()])
+        }
+    }
+
+    private func loadLibraryVideo(_ asset: PHAsset, index: Int, hd: Bool) {
+        let id = asset.localIdentifier
+        let options = PHVideoRequestOptions()
+        options.isNetworkAccessAllowed = true
+        options.version = .current
+        options.deliveryMode = .highQualityFormat
+        options.progressHandler = { [weak self] p, _, _, _ in
+            self?.send("progress", ["id": id, "fraction": p * (hd ? 0.9 : 0.5)])
+        }
+        PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { [weak self] avAsset, _, _ in
+            guard let self = self else { return }
+            guard let url = (avAsset as? AVURLAsset)?.url else {
+                self.send("failed", ["id": id, "message": "Couldn't read this video."])
+                return
+            }
+            let ext = url.pathExtension.isEmpty ? "mov" : url.pathExtension.lowercased()
+            let copy = FileManager.default.temporaryDirectory.appendingPathComponent("lib-\(UUID().uuidString).\(ext)")
+            do { try FileManager.default.copyItem(at: url, to: copy) } catch {
+                self.send("failed", ["id": id, "message": "Couldn't read this video."])
+                return
+            }
+            let base = "video-\(index + 1)"
+            if hd {
+                self.handOver(copy, id: id, name: "\(base).\(ext)", type: ext == "mp4" ? "video/mp4" : "video/quicktime", cleanUp: [copy])
+            } else {
+                self.compress(copy, id: id, name: "\(base).expandiax.mp4")
+            }
+        }
     }
 
     private var wantsHD = false
