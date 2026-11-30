@@ -47,7 +47,8 @@ export const metadata: Metadata = {
     title: "ExpandiaX",
   },
   // Pinterest: proves expandiax.com is ours (claimed website).
-  other: { "p:domain_verify": "f182291b27720fa5210f1b73a1c18ef6" },
+  // Bing Webmaster Tools: proves expandiax.com is ours (Bing also feeds ChatGPT search).
+  other: { "p:domain_verify": "f182291b27720fa5210f1b73a1c18ef6", "msvalidate.01": "2F18057F7E3B96E4F33964AB29DE301E" },
 };
 
 export const viewport: Viewport = {
