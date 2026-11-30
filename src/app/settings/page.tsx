@@ -9,6 +9,8 @@ import { EmailToggle } from "@/components/EmailToggle";
 import { PushSettings } from "@/components/PushSettings";
 import { formatDate } from "@/lib/utils";
 import { stockPhotoFor } from "@/lib/stockPhotos";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { ConnectedApps, type ConnectedApp } from "@/components/ConnectedApps";
 
 export const metadata = { title: "Settings" };
 
@@ -18,6 +20,17 @@ export default async function SettingsPage() {
   if (!user) redirect("/sign-in");
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single();
   if (!profile) redirect("/sign-in");
+  // AI apps (ChatGPT, Claude) connected through /oauth: one row per app, most recently used first.
+  const { data: tokens } = await createAdminClient()
+    .from("oauth_tokens")
+    .select("client_id, client_name, last_used_at, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+  const apps: ConnectedApp[] = [];
+  for (const t of tokens ?? []) {
+    if (apps.some((a) => a.clientId === t.client_id)) continue;
+    apps.push({ clientId: t.client_id as string, name: (t.client_name as string) || "An AI app", lastUsed: (t.last_used_at as string) ?? null });
+  }
 
   return (
     <div className="mx-auto max-w-md px-5 py-12">
@@ -82,6 +95,13 @@ export default async function SettingsPage() {
           <p className="mt-1 text-xs text-muted">People you&rsquo;ve blocked can&rsquo;t see you, and you can&rsquo;t see them.</p>
           <Link href="/settings/blocked" className="btn-ghost mt-3 !py-2 text-sm">Manage blocked accounts</Link>
         </div>
+        {apps.length > 0 && (
+          <div>
+            <p className="text-sm font-medium">Connected apps</p>
+            <p className="mt-1 text-xs text-muted">AI apps you allowed to read your world. They can&rsquo;t change anything.</p>
+            <ConnectedApps apps={apps} />
+          </div>
+        )}
         <div>
           <p className="text-sm font-medium">Your data</p>
           <p className="mt-1 text-xs text-muted">Download everything you&rsquo;ve added, as a single file.</p>
