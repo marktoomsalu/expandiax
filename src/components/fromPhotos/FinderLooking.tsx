@@ -96,7 +96,7 @@ export function FinderLooking({
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#fa51a2] to-[#fb7822] text-white shadow-lg shadow-accent/30">
                   <Sparkles size={26} />
                 </span>
-                <span className="mt-2 font-serif text-2xl">{findings.suggestions.length ? `${findings.suggestions.length} ${findings.suggestions.length === 1 ? "thing" : "things"}` : "All there"}</span>
+                <span className="mt-2 font-serif text-2xl">{findings.suggestions.length ? `${findings.suggestions.length} ${findings.suggestions.length === 1 ? "memory" : "memories"}` : "All there"}</span>
               </motion.div>
             ) : stage === "photos" ? (
               <motion.div key="photos" exit={{ opacity: 0 }} className="flex flex-col items-center">
