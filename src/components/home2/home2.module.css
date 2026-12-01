@@ -1,0 +1,44 @@
+/* The new homepage's few animations. Each one shows something happening in the app. */
+
+/* The scan line crossing the camera roll */
+.scan {
+  animation: scan 4.2s cubic-bezier(0.45, 0, 0.2, 1) 0.6s 1 both;
+}
+@keyframes scan {
+  from { transform: translateX(-10vw); opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  to { transform: translateX(110vw); opacity: 0; }
+}
+
+/* A photo the scan found: its place pops up */
+.pin {
+  animation: pin 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+@keyframes pin {
+  from { transform: translateY(6px) scale(0.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* A found trip slides into the list on the phone */
+.found {
+  animation: found 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes found {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Cards around the phone drift a little, as if held */
+.float {
+  animation: float 7s ease-in-out infinite;
+}
+@keyframes float {
+  50% { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan { animation: none; opacity: 0; }
+  .pin, .found { animation: none; }
+  .float { animation: none; }
+}
