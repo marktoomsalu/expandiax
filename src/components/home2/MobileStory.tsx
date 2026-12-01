@@ -6,7 +6,8 @@ import { ArrowDown } from "lucide-react";
 import { StoreBadges } from "@/components/AppStoreBadge";
 import { Phone } from "./Phone";
 import { FriendsScreen } from "./FriendsScreen";
-import { FOUND, ScanScreen, useSaveData, useScan } from "./Story";
+import { CountryScreen } from "./CountryScreen";
+import { DiscoverScreen, FOUND, useSaveData, useScan } from "./Story";
 
 /** True once the element has come near the screen; `on` while it's actually on it. */
 function useInView<T extends HTMLElement>(margin = "300px") {
@@ -55,6 +56,15 @@ function AppVideo({ name, label }: { name: string; label: string }) {
           aria-label={label}
         />
       )}
+    </div>
+  );
+}
+
+function LiveCountry() {
+  const { ref, near, on } = useInView<HTMLDivElement>();
+  return (
+    <div ref={ref} className="absolute inset-0">
+      {near && <CountryScreen on={on} />}
     </div>
   );
 }
@@ -117,7 +127,7 @@ export function MobileStory() {
 
           <div ref={scanBox.ref} className="mt-12">
             <Phone className={phone}>
-              <ScanScreen shown={shown} done={p >= 1} countRef={count} onAgain={again} />
+              <DiscoverScreen shown={shown} done={p >= 1} countRef={count} onAgain={again} />
             </Phone>
           </div>
           <p className="mt-4 text-center text-xs text-white/45">Finding memories in your photos works on iPhone.</p>
@@ -131,7 +141,7 @@ export function MobileStory() {
         </p>
         <div className="mt-10">
           <Phone className={phone}>
-            <AppVideo name="memories" label="Your memories in the ExpandiaX app" />
+            <LiveCountry />
           </Phone>
         </div>
       </Part>

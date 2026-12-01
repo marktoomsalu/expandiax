@@ -7,6 +7,8 @@ import { ArrowDown, RotateCcw } from "lucide-react";
 import { StoreBadges } from "@/components/AppStoreBadge";
 import { cn } from "@/lib/utils";
 import { Phone } from "./Phone";
+import { WorldScreen } from "./WorldScreen";
+import { CountryScreen } from "./CountryScreen";
 import { FriendsScreen } from "./FriendsScreen";
 import { byCountry, FRIENDS } from "./FriendsMap";
 import s from "./home2.module.css";
@@ -113,7 +115,7 @@ const SCAN_MS = 4200;
 
 const CHAPTERS = [
   { video: null, glow: "#FA51A2" },
-  { video: "memories", glow: "#FA51A2" },
+  { video: null, glow: "#FA51A2" },
   { video: null, glow: "#8b5cf6" },
   { video: "feed", glow: "#FB7822" },
 ] as const;
@@ -317,12 +319,16 @@ export function Story() {
                     active === 0 ? "opacity-100" : "opacity-0"
                   )}
                 >
-                  <ScanScreen
-                    shown={shown}
-                    done={done}
-                    countRef={count}
-                    onAgain={again}
-                  />
+                  <DiscoverScreen shown={shown} done={done} countRef={count} onAgain={again} />
+                </div>
+                {/* Chapter 2 screen: a country in My World */}
+                <div
+                  className={cn(
+                    "absolute inset-0 transition-opacity duration-500",
+                    active === 1 ? "opacity-100" : "opacity-0"
+                  )}
+                >
+                  {reached >= 1 && <CountryScreen on={active === 1} />}
                 </div>
                 {/* Chapter 3 screen: the friends map, drawn live */}
                 <div className={cn("absolute inset-0 transition-opacity duration-500", active === 2 ? "opacity-100" : "opacity-0")}>
@@ -499,7 +505,11 @@ function Chapter({
 /* The phone screen while the scan runs: it looks like the app's own    */
 /* ------------------------------------------------------------------ */
 
-export function ScanScreen({
+/**
+ * The opening phone: the scan finds the memories, then "Save my world" is
+ * pressed and the screen becomes My World, the globe with every country lit.
+ */
+export function DiscoverScreen({
   shown,
   done,
   countRef,
@@ -509,6 +519,49 @@ export function ScanScreen({
   done: boolean;
   countRef: React.RefObject<HTMLSpanElement>;
   onAgain: () => void;
+}) {
+  const [saved, setSaved] = useState(false);
+  const [press, setPress] = useState(false);
+  useEffect(() => {
+    if (!done) {
+      setSaved(false);
+      setPress(false);
+      return;
+    }
+    // A moment to read what was found, then the button is pressed.
+    const a = setTimeout(() => setPress(true), 2200);
+    const b = setTimeout(() => setSaved(true), 2550);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, [done]);
+  return (
+    <>
+      <div className={cn("absolute inset-0 transition-all duration-500", saved ? "pointer-events-none -translate-y-3 opacity-0" : "opacity-100")}>
+        <ScanScreen shown={shown} done={done} countRef={countRef} onAgain={onAgain} onSave={() => setSaved(true)} pressing={press} />
+      </div>
+      <div className={cn("absolute inset-0 transition-all duration-700", saved ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0")}>
+        {saved && <WorldScreen onAgain={onAgain} />}
+      </div>
+    </>
+  );
+}
+
+export function ScanScreen({
+  shown,
+  done,
+  countRef,
+  onAgain,
+  onSave,
+  pressing,
+}: {
+  shown: typeof FOUND;
+  done: boolean;
+  countRef: React.RefObject<HTMLSpanElement>;
+  onAgain: () => void;
+  onSave?: () => void;
+  pressing?: boolean;
 }) {
   const trips = shown.filter((f) => f.tag === "Trip").length;
   return (
@@ -588,9 +641,15 @@ export function ScanScreen({
       <div className="mt-auto pb-[7cqw]">
         {done && (
           <div className={s.found}>
-            <div className="rounded-full bg-[#FA51A2] py-[3.2cqw] text-center text-[3.6cqw] font-semibold text-white shadow-lg shadow-[#FA51A2]/30">
+            <button
+              onClick={onSave}
+              className={cn(
+                "w-full rounded-full bg-[#FA51A2] py-[3.2cqw] text-center text-[3.6cqw] font-semibold text-white shadow-lg shadow-[#FA51A2]/30 transition-transform duration-200",
+                pressing && "scale-95 bg-[#e03f8d]"
+              )}
+            >
               Save my world
-            </div>
+            </button>
             <button
               onClick={onAgain}
               className="mx-auto mt-[2.5cqw] flex items-center gap-[1.2cqw] text-[2.8cqw] text-[#2b0b2e]/50 hover:text-[#2b0b2e]"
