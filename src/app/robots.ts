@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/my-world", "/events", "/stats", "/settings", "/onboarding", "/feed", "/notifications", "/reset-password", "/api/"],
+      disallow: ["/my-world", "/events", "/stats", "/settings", "/onboarding", "/feed", "/notifications", "/reset-password", "/api/", "/preview"],
     },
     sitemap: "https://expandiax.com/sitemap.xml",
   };
