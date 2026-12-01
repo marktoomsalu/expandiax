@@ -371,18 +371,18 @@ export function Story() {
         >
           <div className="max-w-xl md:pr-10">
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-[#ffd1e8]/75">
-              Your world, remembered.
+              The experience network
             </p>
             <h1 className="mt-3 font-serif text-[2.55rem] leading-[1.0] tracking-tight md:text-[4.6rem]">
-              Every trip you&rsquo;ve taken.{" "}
+              Everything you&rsquo;ve lived,{" "}
               <span className="bg-gradient-to-r from-[#FA51A2] to-[#FB7822] bg-clip-text italic text-transparent">
-                Found in seconds.
+                found in seconds.
               </span>
             </h1>
             <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-white/75 md:mt-6 md:text-lg">
-              ExpandiaX looks through your photos and brings back your trips,
-              concerts, festivals and matches, then puts them on your own world
-              map.
+              The trips, concerts, festivals and matches waiting in your photos
+              come back as memories on your own world map, and connect you with
+              the people who lived them too.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 md:mt-8">
               <StoreBadges height={46} />
@@ -394,7 +394,7 @@ export function Story() {
               </Link>
             </div>
             <p className="mt-3 hidden text-xs text-white/45 md:block">
-              Finding trips in your photos works on iPhone. Free, no ads.
+              Finding memories in your photos works on iPhone. Free, with no ads.
             </p>
           </div>
         </div>
@@ -403,13 +403,13 @@ export function Story() {
           refFn={(el) => {
             steps.current[1] = el;
           }}
-          eyebrow="Capture · Organise · Relive"
-          title="Every night you were there,"
+          eyebrow="Your memories"
+          title="Every moment you were there,"
           accent="kept beautifully."
         >
-          Concerts, festivals, matches and trips, each with the venue, the date,
-          your photos and videos and the song that stuck. Sorted by itself, and
-          back a year later as One to remember.
+          Keep every concert, festival, match and trip with the venue, the date,
+          your photos and videos and the song that stuck. ExpandiaX sorts it all
+          for you and brings it back a year later as One to remember.
         </Chapter>
 
         <Chapter
@@ -429,14 +429,14 @@ export function Story() {
           refFn={(el) => {
             steps.current[3] = el;
           }}
-          eyebrow="The Experience Network"
-          title="People who’ve lived it."
-          accent="Places worth it next."
+          eyebrow="Your people"
+          title="Meet the people who&rsquo;ve lived it,"
+          accent="and find where to go next."
         >
-          Meet travellers who&rsquo;ve been where you&rsquo;re going, and people
-          who were at the same concert. Get ideas from the places your network
-          loves, with stays, things to do and flight prices for wherever&rsquo;s
-          next.
+          Find travellers who&rsquo;ve been where you&rsquo;re going and people
+          who were at the same concert as you. Your network shows you the places
+          it loves, with stays, things to do and flight prices for
+          wherever&rsquo;s next.
         </Chapter>
       </div>
     </section>
@@ -461,9 +461,9 @@ function Chapter({
   return (
     <div
       ref={refFn}
-      className="mx-auto flex min-h-[100svh] max-w-6xl items-end px-5 pb-[max(2rem,env(safe-area-inset-bottom))] md:items-center md:pb-0"
+      className="mx-auto flex min-h-[100svh] max-w-6xl items-end px-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:items-center md:px-5 md:pb-0"
     >
-      <div className="max-w-md">
+      <div className="relative z-30 max-w-md rounded-[28px] bg-[#12041a]/85 p-5 backdrop-blur-xl md:bg-transparent md:p-0 md:backdrop-blur-none">
         <p className="text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-[#ffd1e8]/75">
           {eyebrow}
         </p>
@@ -513,9 +513,9 @@ function ScanScreen({
       <p className="mt-[1.5cqw] font-serif text-[7cqw] leading-[1.1]">
         {done ? (
           <>
-            Your photos{" "}
+            We found{" "}
             <span className="italic text-[#FA51A2]">
-              found {shown.length} things.
+              {shown.length} memories.
             </span>
           </>
         ) : (
@@ -661,7 +661,7 @@ function Avatar({
 function Extras({ active }: { active: number }) {
   return (
     <>
-      {/* 2 · Capture and relive */}
+      {/* 2 · Your memories */}
       <Extra
         on={active === 1}
         className="-right-[34%] top-[9%] w-[150px] md:-right-[58%] md:w-[230px]"

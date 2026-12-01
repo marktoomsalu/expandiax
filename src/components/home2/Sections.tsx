@@ -14,18 +14,17 @@ export function PillNav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-[max(0.6rem,env(safe-area-inset-top))] md:px-4 md:pt-3">
       <nav className="flex w-full max-w-4xl items-center justify-between rounded-full border border-white/10 bg-[#160620]/85 py-1.5 pl-3 pr-1.5 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.5)] backdrop-blur-xl md:pl-4">
-        <Link href="/" className="flex items-center gap-2 text-white" aria-label="ExpandiaX home">
-          <Image src="/logo-mark-white.svg" alt="" width={22} height={22} />
-          <span className="hidden font-serif text-lg sm:inline">ExpandiaX</span>
+        <Link href="/" className="flex items-center gap-2 text-white" title="ExpandiaX home">
+          <Image src="/wordmark.svg" alt="ExpandiaX" width={1780} height={522} priority className="h-[1.2rem] w-auto md:h-7" />
         </Link>
-        <div className="flex items-center text-[0.8rem] md:gap-1 md:text-sm">
-          <Link href="/explore" className="rounded-full px-2.5 py-2 text-white/75 transition hover:text-white md:px-3">
+        <div className="flex items-center whitespace-nowrap text-[0.8rem] md:gap-1 md:text-sm">
+          <Link href="/explore" className="hidden rounded-full px-2 py-2 text-white/75 sm:inline transition hover:text-white md:px-3">
             Explore
           </Link>
-          <Link href="/partners" className="rounded-full px-2.5 py-2 text-white/75 transition hover:text-white md:px-3">
+          <Link href="/partners" className="rounded-full px-2 py-2 text-white/75 transition hover:text-white md:px-3">
             Partners
           </Link>
-          <Link href="/sign-in" className="rounded-full px-2.5 py-2 text-white/75 transition hover:text-white md:px-3">
+          <Link href="/sign-in" className="rounded-full px-2 py-2 text-white/75 transition hover:text-white md:px-3">
             Sign in
           </Link>
           <a href="#get-app" className="ml-1 rounded-full bg-white px-3.5 py-2 font-semibold text-[#2b0b2e] transition hover:bg-[#ffd1e8] md:px-4">
@@ -38,7 +37,7 @@ export function PillNav() {
 }
 
 const PARTNERS = [
-  { icon: Ticket, title: "Festivals & events", body: "A home for your crowd’s memories, long after the night." },
+  { icon: Ticket, title: "Festivals & events", body: "A home for your crowd’s memories, long after it’s over." },
   { icon: Compass, title: "Tours & experiences", body: "In front of people at the moment they plan what’s next." },
   { icon: Map, title: "Destinations", body: "See who dreams of you, and meet them where they plan." },
 ];
@@ -107,9 +106,8 @@ export function FinalCTA({ qr }: { qr: string }) {
       <footer className="relative mx-auto mt-24 max-w-6xl border-t border-white/10 py-12 text-sm">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div className="col-span-2 md:col-span-1">
-            <Link href="/" className="flex items-center gap-2">
-              <Image src="/logo-mark-white.svg" alt="" width={24} height={24} />
-              <span className="font-serif text-xl">ExpandiaX</span>
+            <Link href="/" className="inline-block">
+              <Image src="/wordmark.svg" alt="ExpandiaX" width={1780} height={522} className="h-7 w-auto" />
             </Link>
             <p className="mt-3 max-w-xs text-white/55">Your world, remembered. Every trip, every concert, festival and match, and the people you shared them with.</p>
             <div className="mt-4 flex gap-4 text-white/70">
