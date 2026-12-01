@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import QRCode from "qrcode";
 import { Story } from "@/components/home2/Story";
+import { MobileStory } from "@/components/home2/MobileStory";
 import { FriendsMap } from "@/components/home2/FriendsMap";
 import { FinalCTA, PartnersBand, PillNav } from "@/components/home2/Sections";
 
@@ -16,6 +17,8 @@ export default async function NewHome() {
   return (
     <div className="bg-[#12041a]">
       <PillNav />
+      {/* Phones get their own simple column; computers the pinned-phone story. */}
+      <MobileStory />
       <Story />
       <FriendsMap />
       <PartnersBand />

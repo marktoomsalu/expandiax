@@ -60,7 +60,7 @@ const TILES = Array.from({ length: 32 }, (_, i) => ({
 }));
 
 /* What the scan brings back, in the order it finds them */
-const FOUND = [
+export const FOUND = [
   {
     icon: "IS",
     title: "Iceland",
@@ -118,7 +118,7 @@ const CHAPTERS = [
   { video: "feed", glow: "#FB7822" },
 ] as const;
 
-function useSaveData() {
+export function useSaveData() {
   const [save, setSave] = useState(false);
   useEffect(() => {
     const c = (navigator as Navigator & { connection?: { saveData?: boolean } })
@@ -131,21 +131,15 @@ function useSaveData() {
   return save;
 }
 
-export function Story() {
-  const [active, setActive] = useState(0);
-  const [reached, setReached] = useState(0);
+/** The scan: four seconds once it starts (on load, or when `go` turns true). */
+export function useScan(go = true) {
   const [p, setP] = useState(0); // scan progress, 0..1
   const [run, setRun] = useState(0);
   const line = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLSpanElement>(null);
-  const steps = useRef<(HTMLDivElement | null)[]>([]);
-  const videos = useRef<(HTMLVideoElement | null)[]>([]);
-  const lite = useSaveData();
-  const [cols, setCols] = useState(8);
-  useEffect(() => setCols(window.innerWidth < 768 ? 4 : 8), []);
 
-  // The scan: four seconds, from the moment the page opens.
   useEffect(() => {
+    if (!go) return;
     let raf = 0;
     let start = 0;
     let last = -1;
@@ -157,10 +151,7 @@ export function Story() {
         line.current.style.transform = `translateX(${-5 + e * 110}vw)`;
         line.current.style.opacity = q > 0 && q < 1 ? "1" : "0";
       }
-      if (count.current)
-        count.current.textContent = Math.round(e * PHOTOS).toLocaleString(
-          "en-US"
-        );
+      if (count.current) count.current.textContent = Math.round(e * PHOTOS).toLocaleString("en-US");
       const step = Math.floor(e * 40) / 40;
       if (step !== last) {
         last = step;
@@ -170,7 +161,28 @@ export function Story() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [run]);
+  }, [run, go]);
+
+  const again = useCallback(() => {
+    setP(0);
+    setRun((r) => r + 1);
+  }, []);
+
+  return { p, again, line, count };
+}
+
+export function Story() {
+  const [active, setActive] = useState(0);
+  const [reached, setReached] = useState(0);
+  // Computers only: on a phone this whole story is hidden (MobileStory instead), so it shouldn't run or load anything.
+  const [desk, setDesk] = useState(false);
+  useEffect(() => setDesk(window.matchMedia("(min-width: 768px)").matches), []);
+  const { p, again, line, count } = useScan(desk);
+  const steps = useRef<(HTMLDivElement | null)[]>([]);
+  const videos = useRef<(HTMLVideoElement | null)[]>([]);
+  const lite = useSaveData();
+  const [cols, setCols] = useState(8);
+  useEffect(() => setCols(window.innerWidth < 768 ? 4 : 8), []);
 
   // Which chapter is in the middle of the screen.
   useEffect(() => {
@@ -202,17 +214,12 @@ export function Story() {
     });
   }, [active, lite, reached]);
 
-  const again = useCallback(() => {
-    setP(0);
-    setRun((r) => r + 1);
-  }, []);
-
   const shown = FOUND.filter((f) => p >= f.at);
   const done = p >= 1;
 
   return (
     <section
-      className="relative bg-[#12041a] text-white"
+      className="relative hidden bg-[#12041a] text-white md:block"
       aria-label="What ExpandiaX does"
     >
       {/* ---------- The stage: stays put while the chapters scroll past ---------- */}
@@ -259,8 +266,7 @@ export function Story() {
                     alt=""
                     fill
                     sizes="(min-width: 768px) 13vw, 26vw"
-                    priority={t.i < 8}
-                    className={cn(
+                                        className={cn(
                       "object-cover transition-[filter] duration-500",
                       hit
                         ? "brightness-[0.62] saturate-100"
@@ -342,7 +348,7 @@ export function Story() {
                             : undefined
                         }
                         poster={
-                          reached >= n - 1 ? `/site/${c.video}.jpg` : undefined
+                          desk && reached >= n - 1 ? `/site/${c.video}.jpg` : undefined
                         }
                         muted
                         playsInline
@@ -493,7 +499,7 @@ function Chapter({
 /* The phone screen while the scan runs: it looks like the app's own    */
 /* ------------------------------------------------------------------ */
 
-function ScanScreen({
+export function ScanScreen({
   shown,
   done,
   countRef,
