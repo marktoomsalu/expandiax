@@ -13,7 +13,7 @@ const TIKTOK_URL = "https://www.tiktok.com/@expandiax";
 export function PillNav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-[max(0.6rem,env(safe-area-inset-top))] md:px-4 md:pt-3">
-      <nav className="flex w-full max-w-4xl items-center justify-between rounded-full border border-white/10 bg-[#160620]/85 py-1.5 pl-3 pr-1.5 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.5)] backdrop-blur-xl md:pl-4">
+      <nav className="flex w-full max-w-4xl items-center justify-between rounded-full border border-white/10 bg-[#160620] py-1.5 pl-3 pr-1.5 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.5)] md:bg-[#160620]/85 md:backdrop-blur-xl md:pl-4">
         <Link href="/" className="flex items-center gap-2 text-white" title="ExpandiaX home">
           <Image src="/wordmark.svg" alt="ExpandiaX" width={1780} height={522} priority className="h-[1.2rem] w-auto md:h-7" />
         </Link>
@@ -46,7 +46,7 @@ export function PartnersBand() {
   return (
     <section className="bg-[#fbf5f0] px-4 pb-20 text-[#2b0b2e] md:pb-28" aria-labelledby="partners-h">
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[32px] bg-[#2b0b2e] px-6 py-10 text-white md:px-12 md:py-14">
-        <div aria-hidden className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#FB7822] opacity-20 blur-3xl" />
+        <div aria-hidden className="absolute -right-32 -top-32 h-96 w-96 bg-[radial-gradient(closest-side,rgba(251,120,34,0.3),transparent)]" />
         <div className="relative grid gap-10 md:grid-cols-[1fr_1.3fr] md:items-center">
           <div>
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-[#ffd1e8]/75">For partners</p>

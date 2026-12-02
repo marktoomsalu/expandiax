@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { RotateCcw } from "lucide-react";
 import { COUNTRIES, countryByCode } from "@/lib/countries";
-import { SAMPLE_CODES } from "./world";
+import { SAMPLE_CODES, SAMPLE_HOME } from "./world";
+import { TextureGlobe } from "./TextureGlobe";
 
-// The real globe (three.js) is only fetched once this screen appears, after the scan.
+// The real globe (three.js) is only fetched once this screen appears, after
+// the scan, and only on computers: phones get the light TextureGlobe.
 const RealGlobe = dynamic(() => import("./RealGlobe"), { ssr: false });
 
 const CONTINENTS = new Set(SAMPLE_CODES.map((c) => countryByCode(c)?.continent)).size;
@@ -16,7 +18,7 @@ const PCT = Math.round((SAMPLE_CODES.length / COUNTRIES.length) * 1000) / 10;
  * "My World" as the app shows it: the app's own globe, home in pink and the
  * rest in orange, lighting up one by one as the world is saved.
  */
-export function WorldScreen({ onAgain }: { onAgain?: () => void }) {
+export function WorldScreen({ onAgain, lite = false }: { onAgain?: () => void; lite?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(0);
   const [lit, setLit] = useState(0);
@@ -55,7 +57,14 @@ export function WorldScreen({ onAgain }: { onAgain?: () => void }) {
         <span className="tabular-nums">{lit}</span> of 196 countries.
       </p>
       <div ref={box} className="relative mx-auto mt-[2cqw] aspect-square w-full [@media(pointer:coarse)]:pointer-events-none" aria-label="Your countries on a globe">
-        {size > 0 && <RealGlobe size={size} lit={lit} />}
+        {size > 0 &&
+          (lite ? (
+            <div className="flex h-full w-full items-center justify-center">
+              <TextureGlobe size={Math.round(size * 0.86)} lit={SAMPLE_CODES.slice(0, lit)} home={SAMPLE_HOME} seconds={90} facing={-45} />
+            </div>
+          ) : (
+            <RealGlobe size={size} lit={lit} />
+          ))}
       </div>
       <div className="mt-[3cqw] grid grid-cols-3 gap-[2cqw]">
         {[

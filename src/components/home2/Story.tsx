@@ -488,11 +488,13 @@ export function DiscoverScreen({
   done,
   countRef,
   onAgain,
+  lite = false,
 }: {
   shown: typeof FOUND;
   done: boolean;
   countRef: React.RefObject<HTMLSpanElement>;
   onAgain: () => void;
+  lite?: boolean;
 }) {
   const [saved, setSaved] = useState(false);
   const [press, setPress] = useState(false);
@@ -516,7 +518,7 @@ export function DiscoverScreen({
         <ScanScreen shown={shown} done={done} countRef={countRef} onAgain={onAgain} onSave={() => setSaved(true)} pressing={press} />
       </div>
       <div className={cn("absolute inset-0 transition-all duration-700", saved ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0")}>
-        {saved && <WorldScreen onAgain={onAgain} />}
+        {saved && <WorldScreen onAgain={onAgain} lite={lite} />}
       </div>
     </>
   );

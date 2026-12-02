@@ -94,7 +94,7 @@ const grad = "bg-gradient-to-r from-[#FA51A2] to-[#FB7822] bg-clip-text italic t
 function Part({ eyebrow, title, accent, children, glow }: { eyebrow: string; title: string; accent: string; children: React.ReactNode; glow: string }) {
   return (
     <section className="relative overflow-hidden px-5 py-16">
-      <div aria-hidden className="absolute left-1/2 top-[62%] h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 blur-3xl" style={{ background: glow }} />
+      <div aria-hidden className="absolute inset-x-0 top-[30%] h-[70%]" style={{ background: `radial-gradient(50% 45% at 50% 55%, ${glow}40 0%, transparent 70%)` }} />
       <div className="relative">
         <p className="text-[0.68rem] font-semibold uppercase tracking-[0.26em] text-[#ffd1e8]/75">{eyebrow}</p>
         <h2 className="mt-3 font-serif text-[2.1rem] leading-[1.04]">
@@ -119,7 +119,7 @@ export function MobileStory() {
     <div className="bg-[#12041a] text-white md:hidden">
       {/* Opening */}
       <section className="relative overflow-hidden px-5 pb-16 pt-24">
-        <div aria-hidden className="absolute left-1/2 top-[68%] h-96 w-96 -translate-x-1/2 rounded-full bg-[#FA51A2] opacity-20 blur-3xl" />
+        <div aria-hidden className="absolute inset-x-0 top-[45%] h-[55%] bg-[radial-gradient(50%_45%_at_50%_55%,rgba(250,81,162,0.25)_0%,transparent_70%)]" />
         <div className="relative">
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.26em] text-[#ffd1e8]/75">The experience network</p>
           <h1 className="mt-3 font-serif text-[2.6rem] leading-[1.0] tracking-tight">
@@ -137,7 +137,7 @@ export function MobileStory() {
 
           <div ref={scanBox.ref} className="mt-12">
             <Phone className={phone}>
-              <DiscoverScreen shown={shown} done={p >= 1} countRef={count} onAgain={again} />
+              <DiscoverScreen shown={shown} done={p >= 1} countRef={count} onAgain={again} lite />
             </Phone>
           </div>
         </div>
