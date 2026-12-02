@@ -34,8 +34,8 @@ export function TextureGlobe({
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const strip = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const strip = useRef<HTMLElement | null>(null);
+  const canvas = useRef<HTMLCanvasElement | null>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [land, setLand] = useState<Land[]>([]);
 
@@ -44,7 +44,10 @@ export function TextureGlobe({
     const el = box.current;
     if (!el) return;
     const io = new IntersectionObserver(([e]) => {
-      if (strip.current) strip.current.style.animationPlayState = e.isIntersecting ? "running" : "paused";
+      if (strip.current)
+        strip.current.style.animationPlayState = e.isIntersecting
+          ? "running"
+          : "paused";
     });
     io.observe(el);
     return () => io.disconnect();
@@ -56,29 +59,53 @@ export function TextureGlobe({
     if (!paint) return;
     const i = new Image();
     i.src = texture;
-    i.onload = () => setImg(i);
-    loadLand().then(setLand).catch(() => {});
+    // Decode off the main thread first, so drawing it never stalls a scroll.
+    i.decode().then(
+      () => setImg(i),
+      () => (i.onload = () => setImg(i))
+    );
+    loadLand()
+      .then(setLand)
+      .catch(() => {});
   }, [paint, texture]);
 
+  // Paint only what's new: the picture once, then each newly lit country
+  // (lighting up one at a time must not repaint the whole Earth each time).
+  const painted = useRef<Set<string>>(new Set());
+  const based = useRef(false);
   useEffect(() => {
     const c = canvas.current;
     if (!c || !img || !lit) return;
     const ctx = c.getContext("2d");
     if (!ctx) return;
-    ctx.drawImage(img, 0, 0, TEX_W, TEX_H);
-    ctx.drawImage(img, TEX_W, 0, TEX_W, TEX_H);
-    const on = new Set(lit);
-    const proj = geoEquirectangular().scale(TEX_W / (2 * Math.PI)).translate([TEX_W / 2, TEX_H / 2]);
+    const want = new Set(lit);
+    // Fewer countries than painted (a replay): start again from the picture.
+    if (
+      !based.current ||
+      [...painted.current].some((code) => !want.has(code))
+    ) {
+      ctx.drawImage(img, 0, 0, TEX_W, TEX_H);
+      ctx.drawImage(img, TEX_W, 0, TEX_W, TEX_H);
+      painted.current = new Set();
+      based.current = true;
+    }
+    if (!land.length) return;
+    const fresh = land.filter(
+      (f) => f.code && want.has(f.code) && !painted.current.has(f.code)
+    );
+    if (!fresh.length) return;
+    const proj = geoEquirectangular()
+      .scale(TEX_W / (2 * Math.PI))
+      .translate([TEX_W / 2, TEX_H / 2]);
     const path = geoPath(proj, ctx);
     for (const dx of [0, TEX_W]) {
       ctx.save();
       ctx.translate(dx, 0);
-      for (const f of land) {
-        const code = f.code ?? "";
-        if (!on.has(code)) continue;
+      for (const f of fresh) {
         ctx.beginPath();
         path(f);
-        ctx.fillStyle = code === home ? "rgba(250,81,162,0.95)" : "rgba(251,120,34,0.92)";
+        ctx.fillStyle =
+          f.code === home ? "rgba(250,81,162,0.95)" : "rgba(251,120,34,0.92)";
         ctx.fill();
         ctx.strokeStyle = "rgba(10,8,6,0.55)";
         ctx.lineWidth = 0.8;
@@ -86,6 +113,7 @@ export function TextureGlobe({
       }
       ctx.restore();
     }
+    for (const f of fresh) painted.current.add(f.code!);
   }, [img, land, lit, home]);
 
   // One copy of the picture is about π × the globe's width (so the middle
@@ -95,26 +123,62 @@ export function TextureGlobe({
   const top = -(copyH - size) / 2 + copyH * 0.07;
   // Start the turn part-way, so `facing` is in the middle of the window.
   const leftLon = facing - (size / copyW) * 180;
-  const startAt = 1 - (((leftLon + 180) / 360) % 1 + 1) % 1;
+  const startAt = 1 - (((((leftLon + 180) / 360) % 1) + 1) % 1);
+  const spin = {
+    animationDuration: `${seconds}s`,
+    animationDelay: `-${(startAt * seconds).toFixed(2)}s`,
+  };
 
   return (
     <div
       ref={box}
-      className={cn("relative shrink-0 overflow-hidden rounded-full bg-[#0b1020]", className)}
-      style={{ width: size, height: size, boxShadow: `0 0 ${Math.round(size * 0.18)}px rgba(45,212,197,0.45)` }}
+      className={cn(
+        "relative shrink-0 overflow-hidden rounded-full bg-[#0b1020]",
+        className
+      )}
+      style={{
+        width: size,
+        height: size,
+        boxShadow: `0 0 ${Math.round(size * 0.18)}px rgba(45,212,197,0.45)`,
+      }}
     >
-      <div ref={strip} className={cn(s.strip, "absolute left-0 flex")} style={{ top, width: copyW * 2, height: copyH, animationDuration: `${seconds}s`, animationDelay: `-${(startAt * seconds).toFixed(2)}s` }}>
-        {lit ? (
-          <canvas ref={canvas} width={TEX_W * 2} height={TEX_H} className="h-full w-full" />
-        ) : (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={texture} alt="" className="h-full w-1/2 max-w-none" draggable={false} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={texture} alt="" className="h-full w-1/2 max-w-none" draggable={false} />
-          </>
-        )}
-      </div>
+      {lit ? (
+        // The canvas itself slides: its layer is just its own 2048×512 bitmap,
+        // not a screen-resolution copy of the whole strip.
+        <canvas
+          ref={(el) => {
+            canvas.current = el;
+            strip.current = el;
+          }}
+          width={TEX_W * 2}
+          height={TEX_H}
+          className={cn(s.strip, "absolute left-0 max-w-none")}
+          style={{ top, width: copyW * 2, height: copyH, ...spin }}
+        />
+      ) : (
+        <div
+          ref={(el) => {
+            strip.current = el;
+          }}
+          className={cn(s.strip, "absolute left-0 flex")}
+          style={{ top, width: copyW * 2, height: copyH, ...spin }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={texture}
+            alt=""
+            className="h-full w-1/2 max-w-none"
+            draggable={false}
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={texture}
+            alt=""
+            className="h-full w-1/2 max-w-none"
+            draggable={false}
+          />
+        </div>
+      )}
       {/* Light from the top left, night at the edges: the sphere */}
       <div
         aria-hidden

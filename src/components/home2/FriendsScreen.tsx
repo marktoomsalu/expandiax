@@ -27,9 +27,18 @@ export function FriendsScreen({ on }: { on: boolean }) {
     return () => clearInterval(t);
   }, [on]);
 
-  const path = useMemo(() => {
-    if (!land.length) return null;
-    return geoPath(geoNaturalEarth1().fitExtent([[2, 2], [298, 158]], { type: "FeatureCollection", features: land }));
+  // The map is drawn once; each step only moves the white outline.
+  const { base, outline } = useMemo(() => {
+    if (!land.length) return { base: null, outline: new Map<string, string>() };
+    const path = geoPath(geoNaturalEarth1().fitExtent([[2, 2], [298, 158]], { type: "FeatureCollection", features: land }));
+    const outline = new Map<string, string>();
+    const base = land.map((f, n) => {
+      const d = path(f) ?? "";
+      if (f.code && TOUR.includes(f.code)) outline.set(f.code, d);
+      const count = f.code ? (byCountry.get(f.code)?.length ?? 0) : 0;
+      return <path key={`${f.id}-${n}`} d={d} fill={count ? shade(count) : "#2c2233"} stroke="#140b17" strokeWidth={0.3} />;
+    });
+    return { base, outline };
   }, [land]);
 
   const sel = TOUR[k % TOUR.length];
@@ -50,12 +59,8 @@ export function FriendsScreen({ on }: { on: boolean }) {
 
       <div className="mt-[3cqw] rounded-[3.4cqw] border border-white/10 bg-[#1b1220] p-[2cqw]">
         <svg viewBox="0 0 300 160" className="w-full">
-          {path &&
-            land.map((f, n) => {
-              const count = f.code ? (byCountry.get(f.code)?.length ?? 0) : 0;
-              const hit = f.code === sel;
-              return <path key={`${f.id}-${n}`} d={path(f) ?? ""} fill={count ? shade(count) : "#2c2233"} stroke={hit ? "#fff" : "#140b17"} strokeWidth={hit ? 1.2 : 0.3} />;
-            })}
+          {base}
+          {outline.get(sel) && <path d={outline.get(sel)} fill="none" stroke="#fff" strokeWidth={1.2} />}
         </svg>
         <div className="mt-[1cqw] flex justify-between text-[2.3cqw] text-white/45">
           <span>Friends who&rsquo;ve been</span>

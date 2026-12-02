@@ -8,6 +8,7 @@ import { Phone } from "./Phone";
 import { FriendsScreen } from "./FriendsScreen";
 import { CountryScreen } from "./CountryScreen";
 import { WorldConnect } from "./WorldConnect";
+import { loadLand } from "./world";
 import { DiscoverScreen, FOUND, useSaveData, useScan } from "./Story";
 
 /** True once the element has come near the screen; `on` while it's actually on it. */
@@ -111,6 +112,14 @@ function Part({ eyebrow, title, accent, children, glow }: { eyebrow: string; tit
  * stage, nothing on top of anything, and nothing loads before it's needed.
  */
 export function MobileStory() {
+  // The world map data several screens use: fetch and prepare it while the
+  // phone is idle after opening, so it never lands in the middle of a scroll.
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const go = () => loadLand().catch(() => {});
+    if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 2500 });
+    else setTimeout(go, 1200);
+  }, []);
   const scanBox = useInView<HTMLDivElement>("0px");
   const { p, again, count } = useScan(scanBox.on || scanBox.near);
   const shown = FOUND.filter((f) => p >= f.at);

@@ -41,7 +41,8 @@ const social = "inline-flex items-center gap-2 rounded-full border border-line p
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const immersive = path === "/start" || path === "/touch" || path.startsWith("/wrapped") || path.startsWith("/preview");
+  // The homepage ("/") brings its own nav and footer (components/home2).
+  const immersive = path === "/" || path === "/start" || path === "/touch" || path.startsWith("/wrapped") || path.startsWith("/preview");
   // No tab bar while signing up either (see SiteNav.tsx), so no room for one.
   const hasTabBar = !immersive && path !== "/sign-up" && path !== "/onboarding";
   // In the app, creating an account is one screen: no website footer below it to scroll to.
