@@ -209,7 +209,7 @@ export default async function PublicCountryPage({
           </section>
         )}
 
-        <CountryPlaces places={places} countryCode={meta.code} hrefFor={placeHref} />
+        <CountryPlaces places={places} countryCode={meta.code} countryName={meta.name} hrefFor={placeHref} />
 
         {viewer && !isOwnProfile && (
           <AskAboutButton

@@ -87,7 +87,7 @@ export default async function ManageCountryPage({ params }: { params: { code: st
             data={visited}
             meta={meta}
             trips={trips}
-            afterTrips={places.length > 0 ? <CountryPlaces places={places} countryCode={meta.code} hrefFor={placeHref} /> : null}
+            afterTrips={places.length > 0 ? <CountryPlaces places={places} countryCode={meta.code} countryName={meta.name} hrefFor={placeHref} shareable /> : null}
           />
         </div>
       </div>

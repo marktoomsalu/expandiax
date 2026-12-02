@@ -4,10 +4,24 @@ import { Home, Image as ImageIcon } from "lucide-react";
 import { stockPhotoFor } from "@/lib/stockPhotos";
 import type { CountryPlace } from "@/lib/tripPlaces";
 import { PlacesMap } from "./PlacesMap";
+import { CountryTerrainMap } from "./CountryTerrainMap";
 import { StockImage } from "./StockImage";
 
 /** "Places in this country": a card per town, and the map. */
-export function CountryPlaces({ places, countryCode, hrefFor }: { places: CountryPlace[]; countryCode: string; hrefFor: (cityIds: string[]) => string }) {
+export function CountryPlaces({
+  places,
+  countryCode,
+  countryName,
+  hrefFor,
+  shareable = false,
+}: {
+  places: CountryPlace[];
+  countryCode: string;
+  countryName: string;
+  hrefFor: (cityIds: string[]) => string;
+  /** Your own country: the map can be shared. */
+  shareable?: boolean;
+}) {
   if (places.length === 0) return null;
   const mappedPlaces = places.filter((p) => p.lat != null && p.lng != null);
   return (
@@ -49,9 +63,21 @@ export function CountryPlaces({ places, countryCode, hrefFor }: { places: Countr
         })}
       </ul>
       {mappedPlaces.length > 0 && (
-        <PlacesMap
+        // The country map: same room as the plain map it replaced (h-72), terrain
+        // and your places on it; tap a place to open it. Territories (no outline) get the plain map.
+        <CountryTerrainMap
           className="mt-4"
-          points={mappedPlaces.map((p) => ({ id: p.key, name: p.name, lat: p.lat!, lng: p.lng!, label: `${p.trips} ${p.trips === 1 ? "visit" : "visits"}` }))}
+          mapClassName="h-72"
+          code={countryCode}
+          name={countryName}
+          shareable={shareable}
+          places={mappedPlaces.map((p) => ({ name: p.name, lat: p.lat!, lng: p.lng!, href: hrefFor(p.cityIds) }))}
+          fallback={
+            <PlacesMap
+              className="mt-4"
+              points={mappedPlaces.map((p) => ({ id: p.key, name: p.name, lat: p.lat!, lng: p.lng!, label: `${p.trips} ${p.trips === 1 ? "visit" : "visits"}` }))}
+            />
+          }
         />
       )}
     </section>

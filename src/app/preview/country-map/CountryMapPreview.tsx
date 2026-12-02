@@ -15,7 +15,7 @@ export function CountryMapPreview() {
         <h1 className="mt-2 font-serif text-3xl">The new country map</h1>
         <p className="mt-2 text-sm text-[#2b0b2e]/60">Under &ldquo;Places in this country&rdquo;. Two fingers move and zoom it; tapping a place opens that place.</p>
 
-        <CountryTerrainMap className="mt-6" code="IT" name="Italy" places={SAMPLE_ITALY.map((p) => ({ ...p, href: "#shared" }))} onStory={setStory} />
+        <CountryTerrainMap className="mt-6" mapClassName="h-72" code="IT" name="Italy" places={SAMPLE_ITALY.map((p) => ({ ...p, href: "#shared" }))} onStory={setStory} />
 
         <h2 id="shared" className="mt-12 font-serif text-2xl">What Share makes</h2>
         <p className="mt-1 text-sm text-[#2b0b2e]/60">A Story picture of the map as it is on screen. Zoom into a region and it shares that.</p>
