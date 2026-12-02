@@ -33,12 +33,21 @@ export const metadata: Metadata = {
   title: { default: "ExpandiaX - Your world, remembered.", template: "%s · ExpandiaX" },
   description:
     "Track the countries you have explored, keep the moments that mattered and build a visual journey of every event that made you feel alive.",
+  // The link preview (Messenger, WhatsApp, iMessage, X…): the same picture as
+  // the invitation links: the logo, "Your world, remembered." and the app on
+  // two phones. Pages with their own picture (invitations, profiles, shared
+  // memories) still use theirs.
   openGraph: {
     siteName: "ExpandiaX",
     type: "website",
+    url: "https://expandiax.com",
+    title: "ExpandiaX - Your world, remembered.",
+    description: "Everything you've lived, found in seconds: your trips, concerts, festivals and matches, on your own world map, with the people who lived them too.",
+    images: [{ url: "https://expandiax.com/invite-preview.jpg", width: 1200, height: 630, alt: "ExpandiaX: Your world, remembered." }],
   },
   twitter: {
     card: "summary_large_image",
+    images: ["https://expandiax.com/invite-preview.jpg"],
   },
   // Safari on iPhone offers "Open in the ExpandiaX app" at the top of the site.
   itunes: { appId: "6799725181" },
