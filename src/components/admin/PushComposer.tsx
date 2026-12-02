@@ -15,7 +15,7 @@ const LINKS = [
   { value: "/settings", label: "Settings" },
 ];
 
-type Estimate = { people: number; skippedRecently: number; quietNow?: number } | null;
+type Estimate = { people: number; skippedRecently: number; quietNow?: number; signedOutPhones?: number } | null;
 
 /** Write an announcement, see how it'll look, and send it now or later. */
 export function PushComposer() {
@@ -146,6 +146,7 @@ export function PushComposer() {
                 <b>{estimate.people}</b> {estimate.people === 1 ? "person" : "people"} would get it now
                 {estimate.skippedRecently > 0 && <span className="text-muted"> · {estimate.skippedRecently} skipped (had their share today)</span>}
                 {!!estimate.quietNow && when === "now" && <span className="text-muted"> · {estimate.quietNow} in quiet hours get it in their morning</span>}
+                {!!estimate.signedOutPhones && <span className="text-muted"> · plus {estimate.signedOutPhones} signed-out phones (general news only)</span>}
               </>
             ) : (
               <span className="text-muted">Counting…</span>

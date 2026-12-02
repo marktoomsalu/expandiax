@@ -33,7 +33,12 @@ export function PushRegistration({ userId }: { userId: string }) {
       // With the phone's time zone, for quiet hours (migration 068; without it if that isn't there yet).
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || null;
       const { error } = await supabase.from("device_tokens").upsert({ user_id: userId, token: value, platform, timezone }, { onConflict: "token" });
-      if (error) await supabase.from("device_tokens").upsert({ user_id: userId, token: value, platform }, { onConflict: "token" });
+      if (error) {
+        const { error: again } = await supabase.from("device_tokens").upsert({ user_id: userId, token: value, platform }, { onConflict: "token" });
+        // The phone was signed out before (its token kept, with no account: migration 091),
+        // which the app can't take over itself: the server links it back.
+        if (again) await fetch("/api/push/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: value, platform, timezone }) }).catch(() => {});
+      }
       // Kept on the phone too, so signing out can unlink it (lib/pushDevice).
       rememberPushToken(value);
       void noteAppDevice(userId, "granted");

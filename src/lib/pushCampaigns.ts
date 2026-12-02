@@ -28,7 +28,7 @@ export type Campaign = {
   sent_at: string | null;
 };
 
-type Token = { user_id: string; token: string; platform: "ios" | "android"; timezone: string | null };
+type Token = { user_id: string | null; token: string; platform: "ios" | "android"; timezone: string | null };
 
 async function tokens(admin: SupabaseClient, platform?: "ios" | "android") {
   const q = (cols: string) => {
@@ -78,7 +78,13 @@ export async function recipients(admin: SupabaseClient, category: PushCategory, 
   const activeSet = active.data ? new Set(active.data.map((x) => x.user_id as string)) : null;
   const byUser = new Map<string, Token[]>();
   const skipped = new Set<string>();
+  // Signed-out phones (no account, migration 091) get general news meant for
+  // everyone: the Updates kind, with no country or activity filter. Never at night.
+  const forEveryone = category === "push_updates" && !audience.country && !audience.activeDays;
+  const now0 = new Date();
+  const devices = forEveryone ? allTokens.filter((t) => !t.user_id && !inQuietHours(r, t.timezone, now0)) : [];
   for (const t of allTokens) {
+    if (!t.user_id) continue;
     if (!allowed.has(t.user_id) || (activeSet && !activeSet.has(t.user_id))) continue;
     if ((had.get(t.user_id) ?? 0) >= r.lowPerDay) {
       skipped.add(t.user_id);
@@ -89,8 +95,9 @@ export async function recipients(admin: SupabaseClient, category: PushCategory, 
   const now = new Date();
   // Their newest phone's time zone stands for them.
   const sleeping = new Set([...byUser.entries()].filter(([, ts]) => inQuietHours(r, ts[0].timezone, now)).map(([id]) => id));
-  // people: who'd get it; skippedRecently: had their share today; quietNow: will get it in their morning.
-  return { byUser, sleeping, people: byUser.size, skippedRecently: skipped.size, quietNow: sleeping.size };
+  // people: who'd get it; skippedRecently: had their share today; quietNow: will get it in their morning;
+  // signedOutPhones: phones with no account that get it too (general news only).
+  return { byUser, sleeping, devices, people: byUser.size, skippedRecently: skipped.size, quietNow: sleeping.size, signedOutPhones: devices.length };
 }
 
 function message(c: Pick<Campaign, "id" | "title" | "body" | "link">, token: string): Message {
@@ -125,9 +132,10 @@ async function deliver(admin: SupabaseClient, c: Pick<Campaign, "id" | "title" |
     });
   }
   if (dead.length) await admin.from("device_tokens").delete().in("token", dead);
-  if (reached.size) {
+  const loggable = [...reached].filter((u) => !u.startsWith("device:"));
+  if (loggable.length) {
     await admin.from("push_log").insert(
-      [...reached].map((user_id) => ({ user_id, kind: "campaign", priority: PRIORITY.campaign, ref_id: c.id, outcome: "sent", title: c.title, body: c.body }))
+      loggable.map((user_id) => ({ user_id, kind: "campaign", priority: PRIORITY.campaign, ref_id: c.id, outcome: "sent", title: c.title, body: c.body }))
     );
   }
   return { delivered, failed, reached };
@@ -140,21 +148,24 @@ export async function sendCampaign(admin: SupabaseClient, id: string) {
   if (!claimed) return null;
   const c = claimed as Campaign;
   try {
-    const { byUser, sleeping } = await recipients(admin, c.category, c.audience ?? {});
+    const { byUser, sleeping, devices } = await recipients(admin, c.category, c.audience ?? {});
     const awake = [...byUser.entries()].filter(([u]) => !sleeping.has(u));
-    const { delivered, failed, reached } = await deliver(admin, c, awake);
+    // Signed-out phones go along, each on its own (they have no account to record it under).
+    const phones: [string, Token[]][] = devices.map((t) => [`device:${t.token}`, [t]]);
+    const { delivered, failed, reached } = await deliver(admin, c, [...awake, ...phones]);
     const now = new Date().toISOString();
-    const rows = [...[...reached].map((user_id) => ({ campaign_id: c.id, user_id, sent_at: now })), ...[...sleeping].map((user_id) => ({ campaign_id: c.id, user_id, sent_at: null }))];
+    const people = [...reached].filter((u) => !u.startsWith("device:"));
+    const rows = [...people.map((user_id) => ({ campaign_id: c.id, user_id, sent_at: now })), ...[...sleeping].map((user_id) => ({ campaign_id: c.id, user_id, sent_at: null }))];
     if (rows.length) {
       const { error } = await admin.from("push_deliveries").insert(rows);
       // Before migration 068 sent_at can't wait: just the ones sent now.
       if (error && sleeping.size) await admin.from("push_deliveries").insert(rows.filter((r) => r.sent_at));
     }
-    const done = { status: "sent", sent_at: now, recipients: byUser.size, delivered, failed };
+    const done = { status: "sent", sent_at: now, recipients: byUser.size + devices.length, delivered, failed };
     const { error: updateError } = await admin.from("push_campaigns").update({ ...done, ...(sleeping.size ? { waiting: sleeping.size } : {}) }).eq("id", c.id);
     // Before migration 068 there's no waiting column.
     if (updateError) await admin.from("push_campaigns").update(done).eq("id", c.id);
-    return { recipients: byUser.size, delivered, failed, waiting: sleeping.size };
+    return { recipients: byUser.size + devices.length, delivered, failed, waiting: sleeping.size };
   } catch (e) {
     await admin.from("push_campaigns").update({ status: "failed", error: e instanceof Error ? e.message : String(e) }).eq("id", c.id);
     return null;

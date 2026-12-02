@@ -2,12 +2,12 @@
 
 import { Capacitor } from "@capacitor/core";
 import { PushNotifications } from "@capacitor/push-notifications";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { FcmToken } from "@/lib/fcmToken";
 import { isNativePlatform } from "@/lib/capacitor";
 
 // This phone's push token, kept on the phone, so signing out can take it off
-// the account: a signed-out phone gets no one's notifications.
+// the account: a signed-out phone gets no one's own notifications, only the
+// general ones meant for everyone (migration 091).
 
 const KEY = "xp-push-token";
 
@@ -47,11 +47,15 @@ async function currentToken(): Promise<string | null> {
   });
 }
 
-/** Signing out: this phone stops getting the account's notifications. */
-export async function forgetThisPhone(supabase: SupabaseClient) {
+/**
+ * Signing out: this phone stops getting the account's notifications (likes,
+ * chats, "were you there too?"), but keeps general ones for everyone, like a
+ * new version (migration 091).
+ */
+export async function forgetThisPhone() {
   if (!isNativePlatform()) return;
   const token = remembered() ?? (await currentToken());
-  if (token) await supabase.from("device_tokens").delete().eq("token", token).then(() => null, () => null);
+  if (token) await fetch("/api/push/forget", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) }).catch(() => {});
   try {
     localStorage.removeItem(KEY);
   } catch {}
@@ -59,7 +63,8 @@ export async function forgetThisPhone(supabase: SupabaseClient) {
 
 /**
  * A phone that is signed out but still linked to an account (signed out
- * before this fix): unlink it. Once per app start.
+ * before this fix): unlink it from the account (it keeps general
+ * announcements). Once per app start.
  */
 export async function unlinkSignedOutPhone() {
   if (!isNativePlatform()) return;

@@ -10,10 +10,9 @@ export function SignOutButton({ variant = "inline" }: { variant?: "inline" | "fl
   const chat = useChatEnabled();
 
   async function signOut() {
-    const supabase = createClient();
-    // This phone stops getting the account's notifications (while still signed in, so it may).
-    await forgetThisPhone(supabase);
-    await supabase.auth.signOut();
+    // This phone stops getting the account's own notifications (general ones still come).
+    await forgetThisPhone();
+    await createClient().auth.signOut();
     router.push("/");
     router.refresh();
   }
