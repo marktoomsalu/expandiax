@@ -47,7 +47,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
   // A trip or event: its own picture instead, the cover blurred (/api/og/moment).
   const image = moment
     ? { url: `https://expandiax.com/api/og/moment/${moment.token}`, width: 720, height: 378, alt: `${first} wants to share a memory with you: ${moment.title}` }
-    : { url: "https://expandiax.com/invite-preview.jpg", width: 1200, height: 630, alt: "ExpandiaX: Your world, remembered." };
+    : { url: "https://expandiax.com/link-preview.jpg", width: 1200, height: 630, alt: "ExpandiaX: Your world, remembered." };
   return {
     title: { absolute: title },
     description,

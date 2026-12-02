@@ -15,14 +15,14 @@ const SCREENS = {
   chat: { tab: "feed", Screen: ChatScreen },
 } as const;
 
-export default function AppStoreScreen({ params, searchParams }: { params: { slug: string }; searchParams: { os?: string } }) {
+export default function AppStoreScreen({ params, searchParams }: { params: { slug: string }; searchParams: { os?: string; chat?: string } }) {
   if (process.env.NODE_ENV === "production") notFound();
   const entry = SCREENS[params.slug as keyof typeof SCREENS];
   if (!entry) notFound();
   const { tab, Screen } = entry;
   return (
-    // The chat bubble shows as in the app, except where the chat itself is open, or on the add form.
-    <PhoneScreen tab={tab} os={searchParams.os === "android" ? "android" : "ios"} chat={params.slug !== "chat" && params.slug !== "create"}>
+    // The chat bubble shows as in the app, except where the chat itself is open, on the add form, or with ?chat=0.
+    <PhoneScreen tab={tab} os={searchParams.os === "android" ? "android" : "ios"} chat={params.slug !== "chat" && params.slug !== "create" && searchParams.chat !== "0"}>
       <Screen />
     </PhoneScreen>
   );

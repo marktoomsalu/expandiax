@@ -11,6 +11,7 @@ import { RatingStars } from "@/components/Rating";
 import { EVENT_TYPES, eventTypeMeta } from "@/lib/events";
 import { flagGradientColors } from "@/lib/flagColors";
 import { cn } from "@/lib/utils";
+import { TOTAL_COUNTRIES } from "@/lib/countries";
 
 // Sample content for the App Store screenshots. Photos are free-licence
 // Unsplash images via picsum.photos (already an allowed next/image host);
@@ -92,7 +93,7 @@ export function WorldScreen() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">My World</p>
-          <h1 className="mt-2 text-3xl md:text-4xl">{VISITED.length} of 195 countries.</h1>
+          <h1 className="mt-2 text-3xl md:text-4xl">{VISITED.length} of {TOTAL_COUNTRIES} countries.</h1>
         </div>
         <p className="text-sm text-muted">
           Most recent: <span className="text-accent">🇳🇴 Norway</span>
@@ -120,7 +121,7 @@ export function WorldScreen() {
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-3 md:mt-8 md:gap-4 lg:grid-cols-4">
-        <StatCard label="Countries" value={VISITED.length} detail="of 195 recognised countries" className="hidden md:block" />
+        <StatCard label="Countries" value={VISITED.length} detail={`of ${TOTAL_COUNTRIES} recognised countries`} className="hidden md:block" />
         <StatCard label="World explored" value="19%" detail="and counting" className="!px-4 !py-5 md:!px-5 md:!py-6" />
         <StatCard label="Continents" value="6/6" detail="have your footprints" className="!px-4 !py-5 md:!px-5 md:!py-6" />
         <StatCard label="Photos kept" value={214} detail="memories you’ve kept" className="hidden md:block" />
@@ -142,7 +143,7 @@ export function EventScreen() {
             <TypeIcon size={12} aria-hidden /> {meta.label} · 12 Jul 2025
           </p>
           <h1 className="mt-2 max-w-3xl text-5xl leading-[1.05] md:text-7xl">The Northern Lights</h1>
-          <p className="mt-3 font-serif text-xl italic text-white/85">Night two, front row</p>
+          <p className="mt-3 font-serif text-xl italic text-white/85">Front row, with the whole crew</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/80">
             <span className="inline-flex items-center gap-1.5">
               <MapPin size={14} aria-hidden /> Song Festival Grounds, Tallinn
@@ -216,7 +217,7 @@ export function ThenScreen() {
             <p className="text-sm">
               <span className="font-medium">Emma</span> was at
             </p>
-            <p className="truncate font-serif text-lg">Riverside Jazz Night</p>
+            <p className="truncate font-serif text-lg">Riverside Jazz Festival</p>
             <p className="mt-0.5 text-xs text-muted">Were you there too?</p>
           </div>
           <span className="btn-accent shrink-0 !py-2 text-xs">I was there</span>

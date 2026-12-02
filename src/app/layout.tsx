@@ -41,11 +41,11 @@ export const metadata: Metadata = {
   openGraph: {
     siteName: "ExpandiaX",
     type: "website",
-    images: [{ url: "https://expandiax.com/invite-preview.jpg", width: 1200, height: 630, alt: "ExpandiaX: Your world, remembered." }],
+    images: [{ url: "https://expandiax.com/link-preview.jpg", width: 1200, height: 630, alt: "ExpandiaX: Your world, remembered." }],
   },
   twitter: {
     card: "summary_large_image",
-    images: ["https://expandiax.com/invite-preview.jpg"],
+    images: ["https://expandiax.com/link-preview.jpg"],
   },
   // Safari on iPhone offers "Open in the ExpandiaX app" at the top of the site.
   itunes: { appId: "6799725181" },
