@@ -9,6 +9,7 @@ import { isNativePlatform } from "@/lib/capacitor";
 import { FcmToken } from "@/lib/fcmToken";
 import { openChat } from "@/lib/chat";
 import { noteAppDevice } from "@/lib/appDevice";
+import { rememberPushToken } from "@/lib/pushDevice";
 
 export function PushRegistration({ userId }: { userId: string }) {
   const router = useRouter();
@@ -33,6 +34,8 @@ export function PushRegistration({ userId }: { userId: string }) {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || null;
       const { error } = await supabase.from("device_tokens").upsert({ user_id: userId, token: value, platform, timezone }, { onConflict: "token" });
       if (error) await supabase.from("device_tokens").upsert({ user_id: userId, token: value, platform }, { onConflict: "token" });
+      // Kept on the phone too, so signing out can unlink it (lib/pushDevice).
+      rememberPushToken(value);
       void noteAppDevice(userId, "granted");
     });
     // Tapping a notification opens what it's about (the link /api/push/send adds).

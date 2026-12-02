@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { forgetThisPhone } from "@/lib/pushDevice";
 import { useChatEnabled } from "@/lib/useChatEnabled";
 
 export function SignOutButton({ variant = "inline" }: { variant?: "inline" | "floating" }) {
@@ -9,7 +10,10 @@ export function SignOutButton({ variant = "inline" }: { variant?: "inline" | "fl
   const chat = useChatEnabled();
 
   async function signOut() {
-    await createClient().auth.signOut();
+    const supabase = createClient();
+    // This phone stops getting the account's notifications (while still signed in, so it may).
+    await forgetThisPhone(supabase);
+    await supabase.auth.signOut();
     router.push("/");
     router.refresh();
   }

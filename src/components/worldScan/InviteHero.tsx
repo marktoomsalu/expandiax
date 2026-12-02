@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "framer-motion";
 import { Lock, Sparkles } from "lucide-react";
 import { stockPhotoFor, stockUrl, type StockPhoto } from "@/lib/stockPhotos";
+import Link from "next/link";
 import { ExternalLink } from "@/components/ExternalLink";
 
 // The wall: three columns of travel photos (curated Unsplash, credited
@@ -151,6 +152,12 @@ export function InviteHero({
               "Not now"
             )}
           </button>
+          {/* Came here by mistake from the first screen's button? The way back in. */}
+          {mode === "new" && (
+            <Link href="/sign-in" className="mt-4 block text-center text-sm text-white/60 hover:text-white">
+              I already have an account
+            </Link>
+          )}
           <div className="mt-3 text-center">
             <button type="button" onClick={() => setShowCredits((v) => !v)} className="text-[10px] text-white/35 hover:text-white/60">
               Photos: Unsplash

@@ -16,6 +16,7 @@ import { NativeSplash } from "@/components/NativeSplash";
 import { NativeKeyboard } from "@/components/NativeKeyboard";
 import { NativeFirstRunRedirect } from "@/components/NativeFirstRunRedirect";
 import { PushRegistration } from "@/components/PushRegistration";
+import { SignedOutPushUnlink } from "@/components/SignedOutPushUnlink";
 import { PushPresence } from "@/components/PushPresence";
 import { PushAskSheet } from "@/components/PushAskSheet";
 import { GlobeTouchListener } from "@/components/touch/GlobeTouchListener";
@@ -107,6 +108,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <NativeKeyboard />
           <NativeFirstRunRedirect isLoggedIn={!!navUser} />
           {navUser && <PushRegistration userId={navUser.id} />}
+          {!navUser && <SignedOutPushUnlink />}
           {navUser && <PushPresence userId={navUser.id} />}
           {navUser && <PushAskSheet />}
           {navUser && <UploadQueueWatcher userId={navUser.id} />}
