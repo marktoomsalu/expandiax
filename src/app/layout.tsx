@@ -26,6 +26,7 @@ import { ChatBubble } from "@/components/chat/ChatBubble";
 import { BadgeWatcher } from "@/components/BadgeCelebration";
 import { UsageTracker } from "@/components/UsageTracker";
 import { createClient, getAuthUser } from "@/lib/supabase/server";
+import { jsonLd, siteJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://expandiax.com"),
@@ -87,6 +88,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen">
+        {/* Who ExpandiaX is, for search engines and AI assistants (lib/seo). */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(siteJsonLd())} />
         <ThemeProvider>
           <NativeSplash />
           <NativeStatusBar />
