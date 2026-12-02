@@ -4,6 +4,7 @@ import { ArrowRight, Compass, Map, Ticket } from "lucide-react";
 import { StoreBadges } from "@/components/AppStoreBadge";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/appStore";
 import { company } from "@/lib/company";
+import { GetAppButton } from "./GetAppButton";
 
 // Same as the site footer (SiteChrome is a client module, so not imported from there).
 const INSTAGRAM_URL = "https://www.instagram.com/expandiax.app/";
@@ -27,9 +28,9 @@ export function PillNav() {
           <Link href="/sign-in" className="rounded-full px-2 py-2 text-white/75 transition hover:text-white md:px-3">
             Sign in
           </Link>
-          <a href="#get-app" className="ml-1 rounded-full bg-white px-3.5 py-2 font-semibold text-[#2b0b2e] transition hover:bg-[#ffd1e8] md:px-4">
+          <GetAppButton className="ml-1 rounded-full bg-white px-3.5 py-2 font-semibold text-[#2b0b2e] transition hover:bg-[#ffd1e8] md:px-4">
             Get the app
-          </a>
+          </GetAppButton>
         </div>
       </nav>
     </header>
