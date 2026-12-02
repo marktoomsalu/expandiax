@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: "https://expandiax.com", changeFrequency: "weekly", priority: 1 },
     { url: "https://expandiax.com/explore", changeFrequency: "daily", priority: 0.8 },
+    { url: "https://expandiax.com/partners", changeFrequency: "monthly", priority: 0.6 },
     { url: "https://expandiax.com/sign-up", changeFrequency: "monthly", priority: 0.5 },
     { url: "https://expandiax.com/terms", changeFrequency: "yearly", priority: 0.2 },
     { url: "https://expandiax.com/privacy", changeFrequency: "yearly", priority: 0.2 },
