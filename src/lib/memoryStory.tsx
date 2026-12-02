@@ -13,7 +13,7 @@ const PHOTO_H = 675;
 
 // The app's fonts (Fraunces, Inter), fetched once per server.
 const fontCache = new Map<string, Promise<ArrayBuffer | null>>();
-export function loadFont(query: string): Promise<ArrayBuffer | null> {
+function loadFont(query: string): Promise<ArrayBuffer | null> {
   let p = fontCache.get(query);
   if (!p) {
     p = (async () => {
@@ -31,7 +31,7 @@ export function loadFont(query: string): Promise<ArrayBuffer | null> {
 }
 
 let logo: Promise<string> | null = null;
-export function loadWelcomeLogo(): Promise<string> {
+function loadWelcomeLogo(): Promise<string> {
   logo ??= readFile(path.join(process.cwd(), "public", "wordmark.svg")).then((b) => `data:image/svg+xml;base64,${b.toString("base64")}`);
   return logo;
 }
