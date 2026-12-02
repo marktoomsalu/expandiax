@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { CountryTerrainMap } from "@/components/CountryTerrainMap";
 import { loadLand, type Land } from "@/components/home2/world";
 import type { CountryShapes } from "@/lib/countryMap";
-import { COUNTRY_MAPS, COUNTRY_PHOTO, EVENTS, FRIEND, HOME, JULY, MAGNETS, NAME, POSTCARDS, WORLD } from "./sample";
+import { useKeeps, type KeepsakesData } from "./data";
 
 const PLUM = "#2b0b2e";
 const PINK = "#FA51A2";
@@ -64,6 +64,8 @@ export function Framed({ frame, ratio, children, wall = "#ebe3d9", width = "72%"
 
 /** The world, every country you've been to filled with a photo you took there. */
 export function AtlasArt({ look }: { look: "photos" | "ink" }) {
+  const { world: WORLD, countryPhoto: COUNTRY_PHOTO, home: HOME, name: NAME, magnets } = useKeeps();
+  const since = magnets.length ? Math.min(...magnets.map((m) => m.year)) : null;
   const land = useLand();
   const W = 600;
   const H = 360;
@@ -103,7 +105,7 @@ export function AtlasArt({ look }: { look: "photos" | "ink" }) {
       </svg>
       <div className="mt-auto flex items-end justify-between pt-[4%] text-[#2b0b2e]">
         <p className="font-serif text-[clamp(10px,3.4cqw,22px)] leading-none">The Atlas of {NAME}</p>
-        <p className="text-[clamp(6px,1.6cqw,10px)] uppercase tracking-[0.25em] text-[#2b0b2e]/55">{WORLD.length} countries · since 2019</p>
+        <p className="text-[clamp(6px,1.6cqw,10px)] uppercase tracking-[0.25em] text-[#2b0b2e]/55">{WORLD.length} countries{since ? ` · since ${since}` : ""}</p>
       </div>
     </div>
   );
@@ -114,7 +116,10 @@ export function AtlasArt({ look }: { look: "photos" | "ink" }) {
 /* ------------------------------------------------------------------ */
 
 export function TerrainArt({ country }: { country: string }) {
-  const c = COUNTRY_MAPS[country];
+  const { countryMaps } = useKeeps();
+  const key = countryMaps[country] ? country : Object.keys(countryMaps)[0];
+  const c = countryMaps[key];
+  country = key;
   return (
     <div className="flex h-full w-full flex-col">
       <div className="pointer-events-none min-h-0 flex-1 overflow-hidden">
@@ -133,11 +138,14 @@ export function TerrainArt({ country }: { country: string }) {
 /* ------------------------------------------------------------------ */
 
 export function CalendarArt({ look }: { look: "photo" | "map" }) {
-  // July 2027 starts on a Thursday.
-  const first = 3;
-  const days = 31;
+  const { calendar: cal, countryMaps } = useKeeps();
+  const first = cal.firstWeekday;
+  const days = cal.days;
   const cells = Array.from({ length: 42 }, (_, i) => i - first + 1);
-  const mem = new Map(JULY.memories.map((m) => [m.day, m]));
+  const mem = new Map(cal.memories.map((m) => [m.day, m]));
+  const mapCode = Object.keys(countryMaps)[0] ?? "IT";
+  const mapPins = (countryMaps[mapCode]?.places ?? []).map((p) => [p.lng, p.lat] as [number, number]);
+  const showPhoto = look === "photo" && !!cal.photo;
   return (
     <div className="relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-[28px]" style={{ background: "radial-gradient(80% 70% at 50% 30%, #fbf7f2 0%, #e9e1d6 80%)" }}>
       <div className="relative w-[74%] bg-white shadow-[0_30px_50px_-24px_rgba(43,11,46,0.5),0_3px_8px_rgba(0,0,0,0.08)]">
@@ -148,20 +156,20 @@ export function CalendarArt({ look }: { look: "photo" | "map" }) {
           ))}
         </div>
         <div className="relative aspect-[3/2] overflow-hidden">
-          {look === "photo" ? (
+          {showPhoto ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={JULY.photo} alt="" className="h-full w-full object-cover" />
+            <img src={cal.photo!} alt="" className="h-full w-full object-cover" />
           ) : (
-            <div className="h-full w-full" style={{ background: PAPER }}>
-              <MiniCountry code="IT" pins={[[9.68, 44.13], [10.99, 45.44]]} />
+            <div className="h-full w-full p-[3%]" style={{ background: PAPER }}>
+              <MiniCountry code={mapCode} pins={mapPins} />
             </div>
           )}
-          <div className="absolute bottom-2 left-3 rounded-full bg-white/90 px-2 py-0.5 text-[clamp(6px,1.7cqw,10px)] font-semibold text-[#2b0b2e]">Vernazza · July 2023</div>
+          {cal.caption && <div className="absolute bottom-2 left-3 rounded-full bg-white/90 px-2 py-0.5 text-[clamp(6px,1.7cqw,10px)] font-semibold text-[#2b0b2e]">{cal.caption}</div>}
         </div>
         <div className="px-[5%] pb-[5%] pt-[4%] text-[#2b0b2e]">
           <div className="flex items-baseline justify-between">
-            <p className="font-serif text-[clamp(14px,5.5cqw,32px)] leading-none">July</p>
-            <p className="text-[clamp(7px,2cqw,12px)] tracking-[0.2em] text-[#2b0b2e]/50">2027</p>
+            <p className="font-serif text-[clamp(14px,5.5cqw,32px)] leading-none">{cal.month}</p>
+            <p className="text-[clamp(7px,2cqw,12px)] tracking-[0.2em] text-[#2b0b2e]/50">{cal.year}</p>
           </div>
           <div className="mt-[3%] grid grid-cols-7 gap-px text-[clamp(5px,1.5cqw,9px)]">
             {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
@@ -169,7 +177,7 @@ export function CalendarArt({ look }: { look: "photo" | "map" }) {
                 {d}
               </div>
             ))}
-            {cells.slice(0, 35).map((d, i) => {
+            {cells.slice(0, first + days > 35 ? 42 : 35).map((d, i) => {
               const m = d >= 1 && d <= days ? mem.get(d) : null;
               return (
                 <div key={i} className={cn("aspect-square border-t border-[#2b0b2e]/8 p-[6%]", m && "bg-[#FA51A2]/10")}>
@@ -200,7 +208,7 @@ const TONES: Record<string, { bg: string; ink: string; accent: string }> = {
   blush: { bg: "#ffd1e8", ink: "#2b0b2e", accent: "#FA51A2" },
 };
 
-function Stub({ e, className, style }: { e: (typeof EVENTS)[number]; className?: string; style?: React.CSSProperties }) {
+function Stub({ e, className, style }: { e: KeepsakesData["events"][number]; className?: string; style?: React.CSSProperties }) {
   const t = TONES[e.tone];
   // The torn, perforated left edge, cut out with a mask.
   const mask = "radial-gradient(circle at 0 6px, transparent 3px, #000 3.5px) 0 0 / 100% 12px repeat-y";
@@ -227,6 +235,7 @@ function Stub({ e, className, style }: { e: (typeof EVENTS)[number]; className?:
 }
 
 export function StubsArt({ format }: { format: "magnets" | "framed" }) {
+  const { events: EVENTS } = useKeeps();
   if (format === "framed") {
     return (
       <Framed frame="black" ratio="4/5">
@@ -259,11 +268,12 @@ export function StubsArt({ format }: { format: "magnets" | "framed" }) {
 /* ------------------------------------------------------------------ */
 
 export function PostcardsArt({ side, index }: { side: "front" | "back"; index: number }) {
-  const p = POSTCARDS[index];
+  const { postcards: POSTCARDS } = useKeeps();
+  const p = POSTCARDS[Math.min(index, POSTCARDS.length - 1)];
   return (
     <div className="relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-[28px]" style={{ background: "linear-gradient(160deg,#cdb89b 0%,#b89c78 100%)" }}>
       {/* the other cards, underneath */}
-      {POSTCARDS.filter((_, i) => i !== index).map((q, i) => (
+      {POSTCARDS.filter((q) => q !== p).map((q, i) => (
         <div key={q.place} className="absolute aspect-[3/2] w-[70%] bg-white p-[2%] shadow-lg" style={{ transform: `rotate(${i ? 9 : -8}deg) translate(${i ? 10 : -12}%, ${i ? 14 : -16}%)` }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={q.photo} alt="" className="h-full w-full object-cover" />
@@ -307,6 +317,8 @@ export function PostcardsArt({ side, index }: { side: "front" | "back"; index: n
 /* ------------------------------------------------------------------ */
 
 export function OurWorldArt() {
+  const { world: WORLD, friend, name: NAME } = useKeeps();
+  const FRIEND = friend ?? { name: "a friend", codes: [] };
   const land = useLand();
   const W = 600;
   const H = 330;
@@ -385,6 +397,7 @@ export function MiniCountry({ code, pins = [], ink = PLUM }: { code: string; pin
 }
 
 export function PocketAtlasArt({ finish }: { finish: "paper" | "night" }) {
+  const { magnets: MAGNETS } = useKeeps();
   return (
     <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px]" style={{ background: "linear-gradient(100deg,#e9ebee 0%,#f7f8f9 35%,#dfe2e6 60%,#f3f4f6 100%)" }}>
       <div className="grid h-full grid-cols-3 content-center gap-[5%] px-[11%]">

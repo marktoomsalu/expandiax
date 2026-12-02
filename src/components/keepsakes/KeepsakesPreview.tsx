@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CalendarDays, Gift, Globe2, Heart, Mail, MapPinned, Sparkles, Ticket } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AtlasArt, CalendarArt, Framed, OurWorldArt, PocketAtlasArt, PostcardsArt, StubsArt, TerrainArt, type FrameStyle } from "./Mockups";
-import { COUNTRY_MAPS, EVENTS, FRIEND, MAGNETS, NAME, POSTCARDS, WORLD } from "./sample";
+import { KeepsakesContext, SAMPLE_DATA, type KeepsakesData } from "./data";
 
 type Option = { key: string; label: string; add?: number };
 type Group = { id: string; label: string; options: Option[] };
@@ -32,14 +32,18 @@ const FRAMES: Group = {
   ],
 };
 
-const PRODUCTS: Product[] = [
+function productsFor(d: KeepsakesData): Product[] {
+  const { world: WORLD, countryMaps: COUNTRY_MAPS, events: EVENTS, friend, postcards: POSTCARDS, magnets: MAGNETS } = d;
+  const FRIEND = friend ?? { name: "a friend", codes: [] };
+  const photos = WORLD.filter((c) => d.countryPhoto[c]).length;
+  return [
   {
     id: "atlas",
     name: "The Atlas of You",
     icon: Globe2,
     tint: "#FA51A2",
     line: "Your world as a fine-art print, every country you’ve been to filled with a photo you took there.",
-    madeFrom: [`${WORLD.length} countries`, "12 of your photos"],
+    madeFrom: [`${WORLD.length} countries`, `${photos} of your photos`],
     base: 39,
     groups: [
       { id: "view", label: "See it", options: [{ key: "wall", label: "On the wall" }, { key: "close", label: "Up close" }] },
@@ -129,7 +133,27 @@ const PRODUCTS: Product[] = [
     ],
     where: "Each time you add a country",
   },
-];
+  ];
+}
+
+/** Their memories, with the example's only where they don't have enough yet. */
+function merged(own: KeepsakesData | null): KeepsakesData {
+  if (!own) return SAMPLE_DATA;
+  const ex = new Set(own.examples);
+  const S = SAMPLE_DATA;
+  return {
+    ...own,
+    world: ex.has("atlas") ? S.world : own.world,
+    countryPhoto: ex.has("atlas") ? S.countryPhoto : own.countryPhoto,
+    home: ex.has("atlas") ? S.home : own.home,
+    countryMaps: ex.has("terrain") ? S.countryMaps : own.countryMaps,
+    calendar: ex.has("calendar") ? S.calendar : own.calendar,
+    events: ex.has("stubs") ? S.events : own.events,
+    postcards: ex.has("postcards") ? S.postcards : own.postcards,
+    friend: ex.has("ourworld") ? S.friend : own.friend,
+    magnets: ex.has("pocket") ? S.magnets : own.magnets,
+  };
+}
 
 function Art({ id, sel }: { id: string; sel: Record<string, string> }) {
   const frame = (sel.frame ?? "oak") as FrameStyle;
@@ -180,14 +204,18 @@ const defaults = (p: Product) => Object.fromEntries(p.groups.map((g) => [g.id, g
  * what's already in someone's ExpandiaX. Pick one and it's already yours;
  * change a choice and it changes in front of you. No checkout yet.
  */
-export function KeepsakesPreview() {
+export function KeepsakesPreview({ own = null }: { own?: KeepsakesData | null }) {
+  const data = merged(own);
+  const PRODUCTS = productsFor(data);
   const [pid, setPid] = useState(PRODUCTS[0].id);
   const [picks, setPicks] = useState<Record<string, Record<string, string>>>(() => Object.fromEntries(PRODUCTS.map((p) => [p.id, defaults(p)])));
   const p = PRODUCTS.find((x) => x.id === pid)!;
   const sel = picks[pid];
   const price = p.base + p.groups.reduce((n, g) => n + (g.options.find((o) => o.key === sel[g.id])?.add ?? 0), 0);
 
+  const example = !data.own || data.examples.includes(pid);
   return (
+    <KeepsakesContext.Provider value={data}>
     <div className="min-h-screen bg-[#fbf5f0] pb-24 text-[#2b0b2e]">
       <div className="mx-auto max-w-5xl px-4 pt-8 md:px-8 md:pt-14">
         <p className="text-[0.68rem] font-semibold uppercase tracking-[0.26em] text-[#FA51A2]">Keepsakes · preview</p>
@@ -221,8 +249,11 @@ export function KeepsakesPreview() {
       {/* The studio: it, and the few choices that matter */}
       <div className="mx-auto mt-5 grid max-w-5xl gap-6 px-4 md:mt-8 md:grid-cols-[1.1fr_1fr] md:gap-10 md:px-8">
         <div className="md:sticky md:top-8 md:self-start">
-          <div key={pid} className="animate-[keepIn_0.5s_cubic-bezier(0.2,0.7,0.2,1)] [container-type:inline-size]">
+          <div key={pid} className="relative animate-[keepIn_0.5s_cubic-bezier(0.2,0.7,0.2,1)] [container-type:inline-size]">
             <Art id={pid} sel={sel} />
+            {data.own && example && (
+              <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#2b0b2e]/70 shadow-sm">Example: add more and it becomes yours</span>
+            )}
           </div>
         </div>
 
@@ -279,8 +310,13 @@ export function KeepsakesPreview() {
         </div>
       </div>
 
-      <p className="mx-auto mt-16 max-w-md px-4 text-center text-xs text-[#2b0b2e]/45">Example memories ({NAME}&rsquo;s). In the app, every keepsake is made from your own countries, photos, trips, events and friends.</p>
+      <p className="mx-auto mt-16 max-w-md px-4 text-center text-xs text-[#2b0b2e]/45">
+        {data.own
+          ? `Made from your own ExpandiaX, ${data.name}. Only you can see this page with your memories in it.`
+          : `Example memories (${data.name}’s). Signed in, every keepsake is made from your own countries, photos, trips, events and friends.`}
+      </p>
       <style>{`@keyframes keepIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}`}</style>
     </div>
+    </KeepsakesContext.Provider>
   );
 }
