@@ -42,3 +42,33 @@
   .pin, .found { animation: none; }
   .float { animation: none; }
 }
+
+/* A small Earth that turns: the app's night texture sliding behind a round
+   window, shaded like a sphere, with the app's teal glow. */
+.earth {
+  background-image: url("/site/earth-day.jpg");
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+  box-shadow:
+    inset -10px -8px 18px rgba(0, 0, 0, 0.75),
+    inset 5px 4px 12px rgba(255, 255, 255, 0.18),
+    0 0 18px rgba(45, 212, 197, 0.45);
+  animation: earth 16s linear infinite;
+}
+@keyframes earth {
+  from { background-position: 0 0; }
+  to { background-position: calc(var(--s) * -2) 0; }
+}
+
+/* Where two worlds touch */
+.pulse {
+  animation: pulse 1.1s ease-out infinite;
+}
+@keyframes pulse {
+  from { transform: scale(0.4); opacity: 0.9; }
+  to { transform: scale(2.2); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .earth, .pulse { animation: none; }
+}

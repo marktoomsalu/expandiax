@@ -39,7 +39,7 @@ export function PillNav() {
 const PARTNERS = [
   { icon: Ticket, title: "Festivals & events", body: "A home for your crowd’s memories, long after it’s over." },
   { icon: Compass, title: "Tours & experiences", body: "In front of people at the moment they plan what’s next." },
-  { icon: Map, title: "Destinations", body: "See who dreams of you, and meet them where they plan." },
+  { icon: Map, title: "Destinations", body: "See how many travellers dream of visiting you, and inspire them while they plan the trip." },
 ];
 
 export function PartnersBand() {

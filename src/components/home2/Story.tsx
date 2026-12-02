@@ -10,6 +10,7 @@ import { Phone } from "./Phone";
 import { WorldScreen } from "./WorldScreen";
 import { CountryScreen } from "./CountryScreen";
 import { FriendsScreen } from "./FriendsScreen";
+import { WorldConnect } from "./WorldConnect";
 import { byCountry, FRIENDS } from "./FriendsMap";
 import s from "./home2.module.css";
 
@@ -17,24 +18,6 @@ import s from "./home2.module.css";
 /* The camera roll: real photos, each from a place                     */
 /* ------------------------------------------------------------------ */
 
-const PLACES: Record<string, string> = {
-  IS: "🇮🇸 Iceland",
-  PE: "🇵🇪 Peru",
-  TH: "🇹🇭 Thailand",
-  MA: "🇲🇦 Morocco",
-  NZ: "🇳🇿 New Zealand",
-  GR: "🇬🇷 Greece",
-  AR: "🇦🇷 Argentina",
-  CA: "🇨🇦 Canada",
-  CH: "🇨🇭 Switzerland",
-  CL: "🇨🇱 Chile",
-  CU: "🇨🇺 Cuba",
-  ID: "🇮🇩 Indonesia",
-  KE: "🇰🇪 Kenya",
-  MX: "🇲🇽 Mexico",
-  TZ: "🇹🇿 Tanzania",
-  VN: "🇻🇳 Vietnam",
-};
 const ROLL = [
   "IS",
   "TH",
@@ -254,7 +237,6 @@ export function Story() {
                 p > 0 &&
                 p >=
                   Math.min(0.98, x + 0.08 + ((t.row * 3 + t.col) % 4) * 0.02);
-              const tag = hit && (t.i * 7) % 3 === 0;
               return (
                 <div
                   key={t.i}
@@ -276,16 +258,6 @@ export function Story() {
                     )}
                     style={{ objectPosition: `${(t.i * 37) % 100}% 50%` }}
                   />
-                  {tag && (
-                    <span
-                      className={cn(
-                        s.pin,
-                        "absolute bottom-1.5 left-1.5 rounded-full bg-white/95 px-2 py-0.5 text-[0.6rem] font-semibold text-[#2b0b2e] md:text-[0.68rem]"
-                      )}
-                    >
-                      {PLACES[t.code]}
-                    </span>
-                  )}
                 </div>
               );
             })}
@@ -406,7 +378,7 @@ export function Story() {
               </Link>
             </div>
             <p className="mt-3 hidden text-xs text-white/45 md:block">
-              Finding memories in your photos works on iPhone. Free, with no ads.
+              Free, with no ads and no subscriptions.
             </p>
           </div>
         </div>
@@ -434,7 +406,9 @@ export function Story() {
           link={{ href: "#friends-map", label: "Try the map" }}
         >
           A living map of everywhere the people you know have been. Tap a
-          country, see who&rsquo;s been, and ask them before you go.
+          country, see who&rsquo;s been, and ask them before you go. Met
+          someone new? Hold your phones together with World Connect and see
+          every country you share.
         </Chapter>
 
         <Chapter
@@ -788,6 +762,10 @@ function Extras({ active }: { active: number }) {
         </div>
       </Extra>
 
+
+      <Extra on={active === 2} className="hidden md:-right-[70%] md:top-[20%] md:block md:w-[250px]" delay={240}>
+        <WorldConnect on={active === 2} />
+      </Extra>
 
       {/* 4 · Experience Network */}
       <Extra

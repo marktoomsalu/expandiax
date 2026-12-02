@@ -7,6 +7,7 @@ import { StoreBadges } from "@/components/AppStoreBadge";
 import { Phone } from "./Phone";
 import { FriendsScreen } from "./FriendsScreen";
 import { CountryScreen } from "./CountryScreen";
+import { WorldConnect } from "./WorldConnect";
 import { DiscoverScreen, FOUND, useSaveData, useScan } from "./Story";
 
 /** True once the element has come near the screen; `on` while it's actually on it. */
@@ -65,6 +66,15 @@ function LiveCountry() {
   return (
     <div ref={ref} className="absolute inset-0">
       {near && <CountryScreen on={on} />}
+    </div>
+  );
+}
+
+function LiveConnect() {
+  const { ref, on } = useInView<HTMLDivElement>();
+  return (
+    <div ref={ref} className="mx-auto mt-8 max-w-[320px]">
+      <WorldConnect on={on} />
     </div>
   );
 }
@@ -130,7 +140,6 @@ export function MobileStory() {
               <DiscoverScreen shown={shown} done={p >= 1} countRef={count} onAgain={again} />
             </Phone>
           </div>
-          <p className="mt-4 text-center text-xs text-white/45">Finding memories in your photos works on iPhone.</p>
         </div>
       </section>
 
@@ -148,13 +157,15 @@ export function MobileStory() {
 
       <Part eyebrow="Friends map" title="See the world" accent="through your friends." glow="#8b5cf6">
         <p className="mt-3 text-[0.95rem] leading-relaxed text-white/75">
-          A living map of everywhere the people you know have been. Tap a country and see who&rsquo;s been before you go.
+          A living map of everywhere the people you know have been. Tap a country and see who&rsquo;s been before you go. Met someone new? Hold your
+          phones together with World Connect and see every country you share.
         </p>
         <div className="mt-10">
           <Phone className={phone}>
             <LiveFriends />
           </Phone>
         </div>
+        <LiveConnect />
         <a href="#friends-map" className="mt-6 flex items-center justify-center gap-1.5 text-sm font-semibold text-[#ffd1e8]">
           Try the map yourself <ArrowDown size={15} aria-hidden />
         </a>

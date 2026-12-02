@@ -7,7 +7,6 @@ import { countryByCode } from "@/lib/countries";
 import { cn } from "@/lib/utils";
 import { byCountry, shade } from "./FriendsMap";
 import { loadLand, type Land } from "./world";
-import s from "./home2.module.css";
 
 // The countries the screen taps through by itself, like someone exploring.
 const TOUR = ["JP", "IT", "PE", "TH", "IS"];
@@ -72,7 +71,7 @@ export function FriendsScreen({ on }: { on: boolean }) {
       </div>
 
       {/* The country just tapped */}
-      <div key={sel} className={cn(s.found, "mt-[3cqw] rounded-[3.4cqw] border border-white/10 bg-[#1b1220] p-[3.4cqw]")}>
+      <div className="mt-[3cqw] rounded-[3.4cqw] border border-white/10 bg-[#1b1220] p-[3.4cqw]">
         <p className="font-serif text-[5.4cqw]">
           {c?.flag} {c?.name}
         </p>
