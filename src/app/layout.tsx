@@ -37,12 +37,10 @@ export const metadata: Metadata = {
   // the invitation links: the logo, "Your world, remembered." and the app on
   // two phones. Pages with their own picture (invitations, profiles, shared
   // memories) still use theirs.
+  // (Only the picture here: each page's own title and address come from the page.)
   openGraph: {
     siteName: "ExpandiaX",
     type: "website",
-    url: "https://expandiax.com",
-    title: "ExpandiaX - Your world, remembered.",
-    description: "Everything you've lived, found in seconds: your trips, concerts, festivals and matches, on your own world map, with the people who lived them too.",
     images: [{ url: "https://expandiax.com/invite-preview.jpg", width: 1200, height: 630, alt: "ExpandiaX: Your world, remembered." }],
   },
   twitter: {
