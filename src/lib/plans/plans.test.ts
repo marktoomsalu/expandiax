@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { deflateRawSync } from "node:zlib";
 import { afterEventDue, categoryFromOsm, categoryFromText, countdownLabel, dateRangeLabel, planPhase, planTowns, tripLength, welcomeDue } from "./core";
-import { coordsFromUrl, nameFromUrl, parseCsv, placesFromCsv, placesFromFiles, placesFromGeoJson } from "./googleSaved";
+import { coordsFromUrl, isMapsUrl, nameFromUrl, parseCsv, placesFromCsv, placesFromFiles, placesFromGeoJson } from "./googleSaved";
 import { listingTemplates, plainText, suggestionsFrom } from "./wikivoyage";
 import { unzip } from "./unzip";
 
@@ -97,7 +97,7 @@ describe("Google's export", () => {
     expect(placesFromGeoJson(old)[0]).toMatchObject({ name: "Old place", lat: 38.7, lng: -9.1, countryCode: "PT" });
   });
   it("reads a whole export, once each", () => {
-    const csv = "Title,Note,URL\nA,,https://x.test/a\nA,,https://x.test/a\n";
+    const csv = "Title,Note,URL\nA,,https://maps.google.com/?cid=1\nA,,https://maps.google.com/?cid=1\n";
     const places = placesFromFiles([
       { name: "Takeout/Saved/Want to go.csv", text: csv },
       { name: "Takeout/Maps (your places)/Saved Places.json", text: JSON.stringify({ features: [{ properties: { location: { name: "B", country_code: "GR" } }, geometry: { type: "Point", coordinates: [1, 2] } }] }) },
@@ -178,4 +178,19 @@ describe("unzip", () => {
     expect(unzip(z, (n) => n.endsWith(".csv"))).toHaveLength(1);
   });
   it("says when it isn't a zip", () => expect(() => unzip(Buffer.from("nope, not a zip at all, just some words here"))).toThrow("not_a_zip"));
+});
+
+describe("saved lists keep only Google Maps places", () => {
+  it("leaves out saved web pages", () => {
+    const csv = `Title,Note,URL,Tags,Comment
+Café Sperl,,https://www.google.com/maps/place/Caf%C3%A9+Sperl/data=!4m2!3m1!1s0x0:0x1,,
+A recipe,,https://example.com/recipe,,
+Figlmüller,,https://maps.app.goo.gl/abc123,,`;
+    expect(placesFromCsv(csv, "Vienna").map((p) => p.name)).toEqual(["Café Sperl", "Figlmüller"]);
+  });
+  it("knows Maps links", () => {
+    expect(isMapsUrl("https://www.google.at/maps/place/x")).toBe(true);
+    expect(isMapsUrl("https://maps.google.com/?cid=1")).toBe(true);
+    expect(isMapsUrl("https://www.google.com/search?q=x")).toBe(false);
+  });
 });

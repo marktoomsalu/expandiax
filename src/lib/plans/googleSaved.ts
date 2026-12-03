@@ -84,6 +84,18 @@ export function listNameOf(path: string): string {
 }
 
 /** One saved list (a CSV). Rows without a title or a link are skipped. */
+/** A Google Maps link (a place, a search, a share link), not some other saved page. */
+export function isMapsUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.toLowerCase();
+    if (host === "maps.app.goo.gl" || host === "maps.google.com" || /(^|\.)google\.[a-z.]+$/.test(host) && u.pathname.startsWith("/maps")) return true;
+    return host === "goo.gl" && u.pathname.startsWith("/maps");
+  } catch {
+    return false;
+  }
+}
+
 export function placesFromCsv(text: string, list: string): SavedPlace[] {
   const rows = parseCsv(text);
   if (!rows.length) return [];
@@ -97,6 +109,8 @@ export function placesFromCsv(text: string, list: string): SavedPlace[] {
   const out: SavedPlace[] = [];
   for (const r of rows.slice(1)) {
     const url = iUrl >= 0 ? r[iUrl]?.trim() || null : null;
+    // Only places: Saved also holds web links and images, which we leave out.
+    if (url && !isMapsUrl(url)) continue;
     const name = (iTitle >= 0 ? r[iTitle]?.trim() : "") || (url ? nameFromUrl(url) : null);
     if (!name) continue;
     const at = url ? coordsFromUrl(url) : null;
