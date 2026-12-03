@@ -20,6 +20,7 @@ export function TextureGlobe({
   texture = "/site/earth-night.jpg",
   lit,
   home,
+  colors,
   seconds = 40,
   facing = 0,
   className,
@@ -28,6 +29,8 @@ export function TextureGlobe({
   texture?: string;
   lit?: string[];
   home?: string;
+  /** A colour per country, instead of home pink / visited orange (World Connect: both, you, them). */
+  colors?: Record<string, string>;
   seconds?: number;
   /** The longitude facing us when it starts turning. */
   facing?: number;
@@ -105,7 +108,7 @@ export function TextureGlobe({
         ctx.beginPath();
         path(f);
         ctx.fillStyle =
-          f.code === home ? "rgba(250,81,162,0.95)" : "rgba(251,120,34,0.92)";
+          colors?.[f.code!] ?? (f.code === home ? "rgba(250,81,162,0.95)" : "rgba(251,120,34,0.92)");
         ctx.fill();
         ctx.strokeStyle = "rgba(10,8,6,0.55)";
         ctx.lineWidth = 0.8;
@@ -114,7 +117,7 @@ export function TextureGlobe({
       ctx.restore();
     }
     for (const f of fresh) painted.current.add(f.code!);
-  }, [img, land, lit, home]);
+  }, [img, land, lit, home, colors]);
 
   // One copy of the picture is about π × the globe's width (so the middle
   // isn't stretched); a little north of the equator faces us.

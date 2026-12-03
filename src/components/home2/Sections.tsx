@@ -14,7 +14,7 @@ const TIKTOK_URL = "https://www.tiktok.com/@expandiax";
 export function PillNav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-[max(0.6rem,env(safe-area-inset-top))] md:px-4 md:pt-3">
-      <nav className="flex w-full max-w-4xl items-center justify-between rounded-full border border-white/10 bg-[#160620] py-1.5 pl-3 pr-1.5 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.5)] md:bg-[#160620]/85 md:backdrop-blur-xl md:pl-4">
+      <nav className="flex w-full max-w-4xl items-center justify-between rounded-full border border-white/10 bg-[#2e1332] py-1.5 pl-3 pr-1.5 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.5)] md:bg-[#2e1332]/85 md:backdrop-blur-xl md:pl-4">
         <Link href="/" className="flex items-center gap-2 text-white" title="ExpandiaX home">
           <Image src="/wordmark.svg" alt="ExpandiaX" width={1780} height={522} priority className="h-[1.2rem] w-auto md:h-7" />
         </Link>
@@ -78,8 +78,8 @@ export function PartnersBand() {
 /** The end: two ways in (the app, or right here), and on a computer a code to scan. */
 export function FinalCTA({ qr }: { qr: string }) {
   return (
-    <section id="get-app" className="relative scroll-mt-10 overflow-hidden bg-[#12041a] px-5 pt-24 text-white md:pt-32" aria-labelledby="end-h">
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,#5a1650_0%,transparent_70%)]" />
+    <section id="get-app" className="relative scroll-mt-10 overflow-hidden bg-[#361739] px-5 pt-24 text-white md:pt-32" aria-labelledby="end-h">
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,#5e2a63_0%,transparent_70%)]" />
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-[1.4fr_1fr]">
         <div>
           <h2 id="end-h" className="font-serif text-[3rem] leading-[0.98] md:text-[5.4rem]">

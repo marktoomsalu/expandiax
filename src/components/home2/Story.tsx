@@ -55,8 +55,8 @@ export const FOUND = [
   },
   {
     icon: "🎵",
-    title: "The Northern Lights",
-    sub: "City Stadium · Aug 2025",
+    title: "Velvet Coast",
+    sub: "Live at Harbour Arena · Aug 2025",
     tag: "Concert",
     at: 0.3,
   },
@@ -204,7 +204,7 @@ export function Story() {
 
   return (
     <section
-      className="relative hidden bg-[#12041a] text-white md:block"
+      className="relative hidden bg-[#361739] text-white md:block"
       aria-label="What ExpandiaX does"
     >
       {/* ---------- The stage: stays put while the chapters scroll past ---------- */}
@@ -267,7 +267,7 @@ export function Story() {
             className="absolute inset-y-0 left-0 w-[3px] bg-[#FA51A2] opacity-0 shadow-[0_0_30px_8px_rgba(250,81,162,0.55)]"
           />
           {/* Room for the words: dark where they sit */}
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,#12041a_0%,rgba(18,4,26,0.85)_38%,rgba(18,4,26,0.35)_70%,rgba(18,4,26,0.6)_100%)] md:bg-[linear-gradient(90deg,#12041a_0%,rgba(18,4,26,0.92)_34%,rgba(18,4,26,0.25)_70%,rgba(18,4,26,0.55)_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,#361739_0%,rgba(54,23,57,0.85)_38%,rgba(54,23,57,0.35)_70%,rgba(54,23,57,0.6)_100%)] md:bg-[linear-gradient(90deg,#361739_0%,rgba(54,23,57,0.92)_34%,rgba(54,23,57,0.25)_70%,rgba(54,23,57,0.55)_100%)]" />
         </div>
 
         {/* Phone: a little lower in the opening on a phone, under the headline */}
@@ -351,36 +351,38 @@ export function Story() {
           ref={(el) => {
             steps.current[0] = el;
           }}
-          className="mx-auto flex min-h-[100svh] max-w-6xl items-start px-5 pt-24 md:items-center md:pt-0"
+          className="relative mx-auto flex min-h-[100svh] max-w-6xl items-start px-5 pt-24 md:items-center md:pt-0"
         >
           <div className="max-w-xl md:pr-10">
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-[#ffd1e8]/75">
-              The experience network
+              A new way to remember
             </p>
-            <h1 className="mt-3 font-serif text-[2.55rem] leading-[1.0] tracking-tight md:text-[4.6rem]">
-              Everything you&rsquo;ve lived,{" "}
+            <h1 className="mt-3 font-serif text-[2.4rem] leading-[1.03] tracking-tight md:text-[3.3rem]">
+              Your memories deserve more than a camera roll.{" "}
               <span className="bg-gradient-to-r from-[#FA51A2] to-[#FB7822] bg-clip-text italic text-transparent">
-                found in seconds.
+                Rediscover them in seconds.
               </span>
             </h1>
             <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-white/75 md:mt-6 md:text-lg">
-              The trips, concerts, festivals and matches waiting in your photos
-              come back as memories on your own world map, and connect you with
-              the people who lived them too.
+              Automatically discover your past trips, concerts, festivals and
+              other experiences from your photos. Build your personal world map,
+              explore where your friends have been and find inspiration for your
+              next adventures.
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 md:mt-8">
+            <div className="mt-5 md:mt-8">
               <StoreBadges height={46} />
               <Link
                 href="/start"
-                className="text-sm font-medium text-white/80 underline-offset-4 hover:text-white hover:underline"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white/85 underline-offset-4 hover:text-white hover:underline"
               >
-                or use it here &rarr;
+                Explore the web app &rarr;
               </Link>
+              <p className="mt-2 text-xs text-white/50">
+                Free to explore. No ads. No subscriptions.
+              </p>
             </div>
-            <p className="mt-3 hidden text-xs text-white/45 md:block">
-              Free, with no ads and no subscriptions.
-            </p>
           </div>
+          <ScrollCue />
         </div>
 
         <Chapter
@@ -388,44 +390,60 @@ export function Story() {
             steps.current[1] = el;
           }}
           eyebrow="Your memories"
-          title="Every moment you were there,"
-          accent="kept beautifully."
+          title="Every experience"
+          accent="has a story worth keeping."
         >
-          Keep every concert, festival, match and trip with the venue, the date,
-          your photos and videos and the song that stuck. ExpandiaX sorts it all
-          for you and brings it back a year later as One to remember.
+          Remember more than just where you&rsquo;ve been. Keep the places,
+          people, music and little details that made each experience yours,
+          beautifully organised and ready to revisit at any time.
         </Chapter>
 
         <Chapter
           refFn={(el) => {
             steps.current[2] = el;
           }}
-          eyebrow="Friends map"
-          title="See the world"
-          accent="through your friends."
-          link={{ href: "#friends-map", label: "Try the map" }}
+          eyebrow="The experience network"
+          title="The best travel guides"
+          accent="might already be your friends."
+          link={{ href: "#friends-map", label: "Explore the friends map" }}
         >
-          A living map of everywhere the people you know have been. Tap a
-          country, see who&rsquo;s been, and ask them before you go. Met
-          someone new? Hold your phones together with World Connect and see
-          every country you share.
+          See where your friends have travelled, discover their favourite
+          places and ask for recommendations from people you trust. Met someone
+          new? Use World Connect to instantly discover which parts of the world
+          you&rsquo;ve both explored.
         </Chapter>
 
         <Chapter
           refFn={(el) => {
             steps.current[3] = el;
           }}
-          eyebrow="Your people"
-          title="Meet the people who&rsquo;ve lived it,"
-          accent="and find where to go next."
+          eyebrow="What’s next"
+          title="Your next favourite memory"
+          accent="hasn’t happened yet."
         >
-          Find travellers who&rsquo;ve been where you&rsquo;re going and people
-          who were at the same concert as you. Your network shows you the places
-          it loves, with stays, things to do and flight prices for
-          wherever&rsquo;s next.
+          Get inspired by other people&rsquo;s experiences. Discover new
+          destinations and events, connect with people who share your interests
+          and find stays, flights and things to do for your next adventure.
         </Chapter>
       </div>
     </section>
+  );
+}
+
+/** A small arrow at the bottom of the opening: on to the next part, no scrolling needed. */
+export function ScrollCue({ className }: { className?: string }) {
+  return (
+    <button
+      type="button"
+      aria-label="Next"
+      onClick={() => window.scrollBy({ top: window.innerHeight * 0.92, behavior: "smooth" })}
+      className={cn(
+        "absolute bottom-6 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white motion-safe:animate-bounce",
+        className
+      )}
+    >
+      <ArrowDown size={18} aria-hidden />
+    </button>
   );
 }
 
@@ -449,7 +467,7 @@ function Chapter({
       ref={refFn}
       className="mx-auto flex min-h-[100svh] max-w-6xl items-end px-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:items-center md:px-5 md:pb-0"
     >
-      <div className="relative z-30 max-w-md rounded-[28px] bg-[#12041a]/85 p-5 backdrop-blur-xl md:bg-transparent md:p-0 md:backdrop-blur-none">
+      <div className="relative z-30 max-w-md rounded-[28px] bg-[#361739]/85 p-5 backdrop-blur-xl md:bg-transparent md:p-0 md:backdrop-blur-none">
         <p className="text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-[#ffd1e8]/75">
           {eyebrow}
         </p>
@@ -713,10 +731,10 @@ function Extras({ active }: { active: number }) {
             Concert
           </p>
           <p className="font-serif text-[0.95rem] leading-tight md:text-xl">
-            The Northern Lights
+            Velvet Coast
           </p>
           <p className="text-[0.6rem] text-[#2b0b2e]/55 md:text-xs">
-            City Stadium · London
+            Live at Harbour Arena · Oslo
           </p>
           <div className="mt-1.5 flex justify-between border-t border-dashed border-[#2b0b2e]/20 pt-1.5 text-[0.6rem] md:text-xs">
             <span>★★★★★</span>
@@ -765,7 +783,7 @@ function Extras({ active }: { active: number }) {
       </Extra>
 
 
-      <Extra on={active === 2} className="hidden md:-right-[70%] md:top-[20%] md:block md:w-[250px]" delay={240}>
+      <Extra on={active === 2} className="hidden md:-right-[80%] md:top-[1%] md:block md:w-[290px]" delay={240}>
         <WorldConnect on={active === 2} />
       </Extra>
 

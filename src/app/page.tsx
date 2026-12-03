@@ -24,7 +24,7 @@ export default async function HomePage() {
   // A code a computer visitor can scan with their phone: /get sends it to the right store.
   const qr = await QRCode.toString("https://expandiax.com/get", { type: "svg", margin: 0, color: { dark: "#2b0b2e", light: "#ffffff" } });
   return (
-    <div className="bg-[#12041a]">
+    <div className="bg-[#361739]">
       {/* The app, for search engines and AI assistants (lib/seo). */}
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(appJsonLd())} />
       <PillNav />

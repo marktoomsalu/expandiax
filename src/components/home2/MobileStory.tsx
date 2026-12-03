@@ -9,7 +9,7 @@ import { FriendsScreen } from "./FriendsScreen";
 import { CountryScreen } from "./CountryScreen";
 import { WorldConnect } from "./WorldConnect";
 import { loadLand } from "./world";
-import { DiscoverScreen, FOUND, useSaveData, useScan } from "./Story";
+import { DiscoverScreen, FOUND, ScrollCue, useSaveData, useScan } from "./Story";
 
 /** True once the element has come near the screen; `on` while it's actually on it. */
 function useInView<T extends HTMLElement>(margin = "300px") {
@@ -125,25 +125,28 @@ export function MobileStory() {
   const shown = FOUND.filter((f) => p >= f.at);
 
   return (
-    <div className="bg-[#12041a] text-white md:hidden">
+    <div className="bg-[#361739] text-white md:hidden">
       {/* Opening */}
       <section className="relative overflow-hidden px-5 pb-16 pt-24">
         <div aria-hidden className="absolute inset-x-0 top-[45%] h-[55%] bg-[radial-gradient(50%_45%_at_50%_55%,rgba(250,81,162,0.25)_0%,transparent_70%)]" />
         <div className="relative">
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.26em] text-[#ffd1e8]/75">The experience network</p>
-          <h1 className="mt-3 font-serif text-[2.6rem] leading-[1.0] tracking-tight">
-            Everything you&rsquo;ve lived, <span className={grad}>found in seconds.</span>
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.26em] text-[#ffd1e8]/75">A new way to remember</p>
+          <h1 className="mt-3 font-serif text-[2.2rem] leading-[1.04] tracking-tight">
+            Your memories deserve more than a camera roll. <span className={grad}>Rediscover them in seconds.</span>
           </h1>
           <p className="mt-4 text-[0.95rem] leading-relaxed text-white/75">
-            Your trips, concerts, festivals and matches come back from your photos as memories on your own world map, with the people who lived them too.
+            Automatically discover your past trips, concerts, festivals and other experiences from your photos. Build your personal world map, explore where
+            your friends have been and find inspiration for your next adventures.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <div className="mt-6">
             <StoreBadges height={46} />
-            <Link href="/start" className="text-sm font-medium text-white/80 underline-offset-4 active:text-white">
-              or use it here &rarr;
+            <Link href="/start" className="mt-4 inline-flex text-sm font-semibold text-white/85 underline-offset-4 active:text-white">
+              Explore the web app &rarr;
             </Link>
+            <p className="mt-1.5 text-xs text-white/50">Free to explore. No ads. No subscriptions.</p>
           </div>
 
+          <ScrollCue className="!bottom-auto top-[calc(100svh-10rem)] z-20 bg-[#361739]/70 backdrop-blur-sm" />
           <div ref={scanBox.ref} className="mt-12">
             <Phone className={phone}>
               <DiscoverScreen shown={shown} done={p >= 1} countRef={count} onAgain={again} lite />
@@ -152,10 +155,10 @@ export function MobileStory() {
         </div>
       </section>
 
-      <Part eyebrow="Your memories" title="Every moment you were there," accent="kept beautifully." glow="#FA51A2">
+      <Part eyebrow="Your memories" title="Every experience" accent="has a story worth keeping." glow="#FA51A2">
         <p className="mt-3 text-[0.95rem] leading-relaxed text-white/75">
-          Keep every concert, festival, match and trip with the venue, the date, your photos and videos and the song that stuck. A year later it comes back
-          as One to remember.
+          Remember more than just where you&rsquo;ve been. Keep the places, people, music and little details that made each experience yours, beautifully
+          organised and ready to revisit at any time.
         </p>
         <div className="mt-10">
           <Phone className={phone}>
@@ -164,10 +167,10 @@ export function MobileStory() {
         </div>
       </Part>
 
-      <Part eyebrow="Friends map" title="See the world" accent="through your friends." glow="#8b5cf6">
+      <Part eyebrow="The experience network" title="The best travel guides" accent="might already be your friends." glow="#8b5cf6">
         <p className="mt-3 text-[0.95rem] leading-relaxed text-white/75">
-          A living map of everywhere the people you know have been. Tap a country and see who&rsquo;s been before you go. Met someone new? Hold your
-          phones together with World Connect and see every country you share.
+          See where your friends have travelled, discover their favourite places and ask for recommendations from people you trust. Met someone new? Use
+          World Connect to instantly discover which parts of the world you&rsquo;ve both explored.
         </p>
         <div className="mt-10">
           <Phone className={phone}>
@@ -176,14 +179,14 @@ export function MobileStory() {
         </div>
         <LiveConnect />
         <a href="#friends-map" className="mt-6 flex items-center justify-center gap-1.5 text-sm font-semibold text-[#ffd1e8]">
-          Try the map yourself <ArrowDown size={15} aria-hidden />
+          Explore the friends map <ArrowDown size={15} aria-hidden />
         </a>
       </Part>
 
-      <Part eyebrow="Your people" title="Meet the people who&rsquo;ve lived it," accent="and find where to go next." glow="#FB7822">
+      <Part eyebrow="What’s next" title="Your next favourite memory" accent="hasn’t happened yet." glow="#FB7822">
         <p className="mt-3 text-[0.95rem] leading-relaxed text-white/75">
-          Find travellers who&rsquo;ve been where you&rsquo;re going and people who were at the same concert as you, with stays, things to do and flight
-          prices for wherever&rsquo;s next.
+          Get inspired by other people&rsquo;s experiences. Discover new destinations and events, connect with people who share your interests and find
+          stays, flights and things to do for your next adventure.
         </p>
         <div className="mt-10">
           <Phone className={phone}>
