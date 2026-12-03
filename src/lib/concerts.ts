@@ -429,6 +429,26 @@ async function ticketmasterNearby(where: NearbyWhere, window: { startDateTime: s
   return events.length >= 8 ? events : collect(await ticketmasterEvents({ ...window, geoPoint, radius: "400", unit: "km" }));
 }
 
+/** Listed events matching what's typed (an artist, a festival, a team), soonest first: planning an event. */
+export async function searchListedEvents(q: string, limit = 12): Promise<NearbyEvent[]> {
+  const text = q.trim().slice(0, 100);
+  if (text.length < 2 || !process.env.TICKETMASTER_API_KEY) return [];
+  const today = new Date().toISOString().slice(0, 10);
+  const until = new Date(Date.now() + 540 * 86_400_000).toISOString().slice(0, 10);
+  const raw = await ticketmasterEvents({ keyword: text, startDateTime: `${today}T00:00:00Z`, endDateTime: `${until}T23:59:59Z`, size: "40" }).catch(() => []);
+  const seen = new Set<string>();
+  return raw
+    .map(nearbyFromTicketmaster)
+    .filter((e): e is NearbyEvent => e !== null && e.date >= today)
+    .filter((e) => {
+      const k = `${e.date}|${normalize(e.venue)}|${normalize(e.name)}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, limit);
+}
+
 /**
  * What's on near a place over the next ~3 months, from every source at once
  * (Ticketmaster, Fienta, Skiddle, SeatGeek): soonest first, one card per run,

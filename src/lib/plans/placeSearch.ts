@@ -110,3 +110,26 @@ export async function locateIn(name: string, countryCode: string): Promise<Place
   const hits = await photon(text, countryCode, 1);
   return hits[0] ?? null;
 }
+
+/** Anywhere in the world, towns and countries included: a trip's stops when Google isn't set up. */
+export async function searchAnywhere(q: string, limit = 6): Promise<(PlaceHit & { scale: "country" | "area" | "place"; kind: string })[]> {
+  const text = q.trim().slice(0, 120);
+  if (text.length < 2) return [];
+  return unstable_cache(
+    async () => {
+      const r = await fetch(`https://photon.komoot.io/api/?${new URLSearchParams({ q: text, limit: String(limit), lang: "en" })}`, { headers: { "User-Agent": "ExpandiaX/1.0 (https://expandiax.com)" } });
+      if (!r.ok) return [];
+      const d = (await r.json()) as { features?: PhotonFeature[] };
+      return (d.features ?? []).flatMap((f) => {
+        const h = hitOf(f);
+        if (!h) return [];
+        const type = (f.properties?.type ?? "").toLowerCase();
+        const scale = type === "country" ? ("country" as const) : ["city", "town", "village", "state", "county", "district", "locality"].includes(type) ? ("area" as const) : ("place" as const);
+        const kind = scale === "country" ? "Country" : type === "state" || type === "county" ? "Region" : scale === "area" ? "Town" : "Place";
+        return [{ ...h, scale, kind }];
+      });
+    },
+    ["photon-any", text.toLowerCase(), String(limit)],
+    { revalidate: 60 * 60 * 24 * 7 }
+  )().catch(() => []);
+}

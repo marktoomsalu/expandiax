@@ -11,14 +11,15 @@ import { nearbyEvents } from "@/lib/concerts";
 import { plansOn } from "@/lib/plans/release";
 import { loadPlan, peopleWhoveBeen } from "@/lib/plans/planData";
 import { tripSuggestions } from "@/lib/plans/wikivoyage";
-import { CATEGORY_LABEL, countdownLabel, dateRangeLabel, daysBetween, planPhase, planTowns, todayIn, tripLength, upcomingHref } from "@/lib/plans/core";
+import { CATEGORY_LABEL, countdownLabel, dateRangeLabel, daysBetween, planName, planPhase, planTowns, todayIn, tripLength, upcomingHref } from "@/lib/plans/core";
+import { EventPlan } from "./EventPlan";
 import { PlanList } from "@/components/plans/PlanList";
 import { AddToPlan } from "@/components/plans/AddToPlan";
 import { AskButton, PlanActions, WelcomeHome } from "@/components/plans/PlanParts";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Your trip", robots: { index: false } };
+export const metadata = { title: "Your plan", robots: { index: false } };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -41,31 +42,39 @@ export default async function PlanPage({ params, searchParams }: { params: { id:
   const supabase = createClient();
   const found = await loadPlan(supabase, user.id, params.id);
   if (!found) notFound();
+  if (found.plan.kind === "event") return <EventPlan plan={found.plan} places={found.places} userId={user.id} />;
   const { plan, places } = found;
-  const country = countryByCode(plan.country_code);
-  const name = country?.name ?? plan.country_code;
+  const code = plan.country_code ?? "";
+  const country = countryByCode(code);
+  const countryName = country?.name ?? code;
+  const codes = plan.countries?.length ? plan.countries : [code];
+  const name = planName(plan, (c) => countryByCode(c)?.name, code);
   const today = todayIn(null);
   const phase = planPhase(plan, today);
   const towns = planTowns(plan.places);
-  const photo = stockPhotoFor(plan.country_code, plan.id);
+  const photo = stockPhotoFor(code, plan.id);
   const toGo = daysBetween(today, plan.start_date);
+  const near = (plan.stops ?? []).find((s) => s.lat !== null && s.lng !== null && s.scale !== "country");
+  // Each country of the trip, with its towns, for "welcome home".
+  const visits = codes.map((c) => ({ code: c, name: countryByCode(c)?.name ?? c, towns: (plan.stops ?? []).filter((s) => s.country_code === c && s.scale !== "country").map((s) => ({ name: s.name, lat: s.lat, lng: s.lng })) }));
+  if (!plan.stops?.length && visits[0]) visits[0].towns = towns.map((t) => ({ name: t, lat: null, lng: null }));
 
   return (
     <div className="mx-auto max-w-2xl pb-24">
       <div className="relative h-64 overflow-hidden bg-[#2b0b2e] sm:mt-4 sm:rounded-3xl md:h-72">
         {photo && <StockImage photo={photo} sizes="(max-width: 672px) 100vw, 672px" aspect="16:9" priority />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/35" aria-hidden />
-        <Link href="/plans" aria-label="Your trips ahead" className="absolute left-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur hover:bg-black/50">
+        <Link href="/plans" aria-label="Your plans" className="absolute left-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur hover:bg-black/50">
           <ArrowLeft size={19} />
         </Link>
         <div className="absolute inset-x-0 bottom-0 px-5 pb-5 text-white">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">{phase === "over" ? "Your trip" : phase === "now" ? "You're there" : "Your next trip"}</p>
           <h1 className="mt-1 font-serif text-4xl leading-none md:text-5xl">
-            {country?.flag} {name}
+            {codes.map((c) => countryByCode(c)?.flag).join(" ")} {name}
           </h1>
           <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm text-white/85">
             <CalendarDays size={13} aria-hidden /> {dateRangeLabel(plan.start_date, plan.end_date)}
-            {plan.places && <span>· {plan.places}</span>}
+            {name !== countryName && <span>· {codes.map((c) => countryByCode(c)?.name ?? c).join(", ")}</span>}
           </p>
         </div>
         {photo && (
@@ -76,9 +85,9 @@ export default async function PlanPage({ params, searchParams }: { params: { id:
       </div>
 
       <div className="px-5">
-        {phase === "over" && !plan.became_visit_id && <WelcomeHome plan={plan} userId={user.id} countryName={name} towns={towns} />}
+        {phase === "over" && !plan.became_visit_id && <WelcomeHome plan={plan} userId={user.id} placeName={name} visits={visits} />}
         {phase === "over" && plan.became_visit_id && (
-          <Link href={`/my-world/${plan.country_code.toLowerCase()}/visits/${plan.became_visit_id}`} className="card mt-5 block px-4 py-3 text-sm hover:border-accent">
+          <Link href={`/my-world/${code.toLowerCase()}/visits/${plan.became_visit_id}`} className="card mt-5 block px-4 py-3 text-sm hover:border-accent">
             <b className="font-semibold">This trip is in your world now.</b> <span className="text-accent">Open it →</span>
           </Link>
         )}
@@ -96,23 +105,33 @@ export default async function PlanPage({ params, searchParams }: { params: { id:
           ))}
         </div>
 
-        <PlanList planId={plan.id} countryCode={plan.country_code} countryName={name} places={places} openGoogle={!!searchParams.google} googleResult={searchParams.google} />
+        <PlanList
+          planId={plan.id}
+          countries={codes}
+          near={near ? { lat: near.lat!, lng: near.lng! } : null}
+          areaName={name}
+          countryName={countryName}
+          places={places}
+          google={phase !== "over"}
+          openGoogle={!!searchParams.google}
+          googleResult={searchParams.google}
+        />
 
         {phase !== "over" && (
           <>
             <Suspense fallback={null}>
-              <Friends planId={plan.id} userId={user.id} code={plan.country_code} countryName={name} />
+              <Friends planId={plan.id} userId={user.id} code={code} countryName={countryName} />
             </Suspense>
             <Suspense fallback={<SectionSkeleton title="Suggested for you" />}>
-              <Suggestions planId={plan.id} towns={towns} countryName={name} />
+              <Suggestions planId={plan.id} towns={towns} countryName={countryName} />
             </Suspense>
             <Suspense fallback={<SectionSkeleton title="While you're there" />}>
-              <WhileThere code={plan.country_code} from={plan.start_date} until={plan.end_date} />
+              <WhileThere code={code} from={plan.start_date} until={plan.end_date} />
             </Suspense>
           </>
         )}
 
-        <PlanActions planId={plan.id} countryName={name} />
+        <PlanActions planId={plan.id} name={name} editable />
       </div>
     </div>
   );

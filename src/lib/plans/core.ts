@@ -4,10 +4,25 @@
 export type PlaceCategory = "sight" | "food" | "cafe" | "drink" | "nature" | "beach" | "activity" | "shop" | "stay" | "place";
 export type PlaceSource = "you" | "google" | "tip" | "suggestion" | "link";
 
+/** A trip's stop: a place picked on Google Maps (or OpenStreetMap). */
+export type Stop = { name: string; place_id: string | null; lat: number | null; lng: number | null; country_code: string | null; scale: "country" | "area" | "place" };
+
+/** An event's details on its plan (from the listing, or written by you). */
+export type PlanEvent = { time?: string | null; venue?: string; city?: string; place_id?: string | null; lat?: number | null; lng?: number | null; category?: string; url?: string | null; image?: string | null };
+
+export type Checklist = { tickets?: boolean; getting_there?: boolean; stay?: boolean };
+
 export type TripPlan = {
   id: string;
   user_id: string;
-  country_code: string;
+  kind: "trip" | "event";
+  title: string;
+  country_code: string | null;
+  countries: string[];
+  stops: Stop[];
+  event_key: string | null;
+  event: PlanEvent;
+  checklist: Checklist;
   places: string;
   start_date: string; // yyyy-mm-dd
   end_date: string;
@@ -28,6 +43,7 @@ export type PlanPlace = {
   source: PlaceSource;
   source_label: string;
   url: string | null;
+  google_place_id: string | null;
   done: boolean;
   created_at: string;
 };
@@ -43,6 +59,7 @@ export type NewPlace = {
   source: PlaceSource;
   source_label?: string;
   url?: string | null;
+  google_place_id?: string | null;
 };
 
 export const CATEGORY_LABEL: Record<PlaceCategory, string> = {
@@ -195,3 +212,45 @@ export function upcomingHref(e: { key: string; name: string; date: string; time?
   if (e.image) qs.set("i", e.image);
   return `/upcoming/${encodeURIComponent(e.key)}?${qs}`;
 }
+
+/** What a plan is called: the event's name, or the trip's stops ("Naxos and Paros"), or its country. */
+export function planName(p: Pick<TripPlan, "kind" | "title" | "stops" | "places">, countryName: (code: string) => string | undefined, code: string | null): string {
+  if (p.kind === "event") return p.title || "Your event";
+  const towns = (p.stops ?? []).filter((s) => s.scale !== "country").map((s) => s.name);
+  const named = towns.length ? towns : planTowns(p.places);
+  if (named.length === 1) return named[0];
+  if (named.length === 2) return `${named[0]} and ${named[1]}`;
+  if (named.length > 2) return `${named[0]}, ${named[1]} and ${named.length - 2} more`;
+  return (code && countryName(code)) || "Your trip";
+}
+
+/** Google Maps' own link for a place (opens the app on a phone). */
+export const mapsPlaceUrl = (name: string, placeId?: string | null) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}${placeId ? `&query_place_id=${encodeURIComponent(placeId)}` : ""}`;
+/** Directions there in Google Maps, from wherever the phone is. */
+export const mapsDirectionsUrl = (name: string, placeId?: string | null) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(name)}${placeId ? `&destination_place_id=${encodeURIComponent(placeId)}` : ""}`;
+
+/** Metres between two points. */
+export function metresBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const R = 6_371_000;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)));
+}
+
+/** "400 m", "1.2 km". */
+export const distanceLabel = (m: number) => (m < 1000 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(m < 10_000 ? 1 : 0)} km`);
+
+/** A place found while typing (Google Maps, or OpenStreetMap with its spot already known). */
+export type PlaceOption = {
+  id: string;
+  main: string;
+  secondary: string;
+  kind: string;
+  google: boolean;
+  place?: PickedPlaceLite;
+};
+
+/** A place someone picked: where it is and in which country. */
+export type PickedPlaceLite = { placeId: string | null; name: string; address: string; lat: number; lng: number; countryCode: string | null; scale: "country" | "area" | "place"; category: PlaceCategory; kind: string };

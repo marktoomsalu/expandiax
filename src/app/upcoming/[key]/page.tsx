@@ -11,7 +11,7 @@ import { StockImage } from "@/components/StockImage";
 import { plansOn } from "@/lib/plans/release";
 import { ensureUpcoming, INFO_FIELDS, snapshotFrom, type GoodToKnow } from "@/lib/plans/upcoming";
 import { countdownLabel, daysBetween, todayIn } from "@/lib/plans/core";
-import { GoingBar, InfoEditor, Talk, WereYouThere, type Mine, type Post } from "@/components/plans/UpcomingParts";
+import { GoingBar, InfoEditor, PlanItButton, Talk, WereYouThere, type Mine, type Post } from "@/components/plans/UpcomingParts";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +52,7 @@ export default async function UpcomingPage({ params, searchParams }: { params: {
     user ? loadPosts(supabase, key) : Promise.resolve([] as Post[]),
     adminId(),
   ]);
+  const myPlan = user ? ((await supabase.from("trip_plans").select("id").eq("user_id", user.id).eq("event_key", key).maybeSingle()).data?.id as string | undefined) ?? null : null;
   const c = (counts ?? { going: 0, interested: 0 }) as { going: number; interested: number };
   const going = Number(c.going) || 0;
   const interested = Number(c.interested) || 0;
@@ -96,7 +97,10 @@ export default async function UpcomingPage({ params, searchParams }: { params: {
         {past ? (
           mineRow && <WereYouThere event={lite} />
         ) : (
-          <GoingBar event={lite} mine={mineRow} signedIn={!!user} company={company} ticketsUrl={event.url} />
+          <>
+            <GoingBar event={lite} mine={mineRow} signedIn={!!user} company={company} ticketsUrl={event.url} />
+            {user && <PlanItButton event={{ ...lite, start_time: event.start_time }} planId={myPlan} />}
+          </>
         )}
 
         {(shownFriends.length > 0 || going + interested > 0) && (

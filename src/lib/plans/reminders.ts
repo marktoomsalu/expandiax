@@ -4,7 +4,7 @@ import { countryByCode } from "@/lib/countries";
 import { PRIORITY } from "@/lib/pushPolicy";
 import { logPush, sendToDevices, textsFor, type Device } from "@/lib/pushDelivery";
 import { fillTemplate } from "@/lib/pushTexts";
-import { afterEventDue, todayIn, welcomeDue } from "./core";
+import { afterEventDue, planName, todayIn, welcomeDue, type TripPlan } from "./core";
 
 // Before you go's two reminders, each sent once, in the person's morning,
 // to those who allow reminders:
@@ -21,7 +21,7 @@ export async function sendBeforeYouGo(admin: SupabaseClient, now = new Date()): 
   const [plansRes, goingRes] = await Promise.all([
     admin
       .from("trip_plans")
-      .select("id, user_id, country_code, end_date, welcome_sent_at, became_visit_id")
+      .select("id, user_id, kind, title, stops, places, event_key, country_code, end_date, welcome_sent_at, became_visit_id")
       .is("welcome_sent_at", null)
       .is("became_visit_id", null)
       .gte("end_date", iso(now.getTime() - 6 * DAY))
@@ -75,9 +75,18 @@ export async function sendBeforeYouGo(admin: SupabaseClient, now = new Date()): 
       await admin.from("trip_plans").update({ welcome_sent_at: now.toISOString() }).eq("id", p.id);
       continue;
     }
+    // A listed event's plan: "going" already brings its own reminder.
+    if (p.kind === "event" && p.event_key) {
+      await admin.from("trip_plans").update({ welcome_sent_at: now.toISOString() }).eq("id", p.id);
+      continue;
+    }
     if (!welcomeDue(plan, tz, now)) continue;
     const c = countryByCode(p.country_code as string);
-    if (await send(userId, "plan_welcome", { place: c?.name ?? "your trip", flag: c?.flag ?? "" }, `/plans/${p.id}`, `plan:${p.id}`)) {
+    const sentNow =
+      p.kind === "event"
+        ? await send(userId, "event_after", { title: (p.title as string) || "Your event" }, `/plans/${p.id}`, `plan:${p.id}`)
+        : await send(userId, "plan_welcome", { place: planName(p as unknown as TripPlan, (code) => countryByCode(code)?.name, p.country_code as string | null), flag: c?.flag ?? "" }, `/plans/${p.id}`, `plan:${p.id}`);
+    if (sentNow) {
       await admin.from("trip_plans").update({ welcome_sent_at: now.toISOString() }).eq("id", p.id);
     }
   }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deflateRawSync } from "node:zlib";
-import { afterEventDue, categoryFromOsm, categoryFromText, countdownLabel, dateRangeLabel, planPhase, planTowns, tripLength, welcomeDue } from "./core";
+import { afterEventDue, categoryFromOsm, categoryFromText, countdownLabel, dateRangeLabel, distanceLabel, mapsPlaceUrl, metresBetween, planName, planPhase, planTowns, tripLength, welcomeDue } from "./core";
 import { coordsFromUrl, isMapsUrl, nameFromUrl, parseCsv, placesFromCsv, placesFromFiles, placesFromGeoJson } from "./googleSaved";
 import { listingTemplates, plainText, suggestionsFrom } from "./wikivoyage";
 import { unzip } from "./unzip";
@@ -193,4 +193,22 @@ Figlmüller,,https://maps.app.goo.gl/abc123,,`;
     expect(isMapsUrl("https://maps.google.com/?cid=1")).toBe(true);
     expect(isMapsUrl("https://www.google.com/search?q=x")).toBe(false);
   });
+});
+
+describe("planning trips and events", () => {
+  const base = { kind: "trip" as const, title: "", stops: [], places: "" };
+  const names = (code: string) => ({ GR: "Greece" })[code];
+  it("names a trip by its stops, or its country", () => {
+    expect(planName({ ...base, stops: [{ name: "Naxos", place_id: null, lat: null, lng: null, country_code: "GR", scale: "area" }] }, names, "GR")).toBe("Naxos");
+    expect(planName({ ...base, places: "Naxos, Paros" }, names, "GR")).toBe("Naxos and Paros");
+    expect(planName({ ...base, stops: [{ name: "Greece", place_id: null, lat: null, lng: null, country_code: "GR", scale: "country" }] }, names, "GR")).toBe("Greece");
+    expect(planName({ ...base, places: "A, B, C, D" }, names, "GR")).toBe("A, B and 2 more");
+  });
+  it("names an event by its title", () => expect(planName({ ...base, kind: "event", title: "Velvet Coast" }, names, null)).toBe("Velvet Coast"));
+  it("measures distances", () => {
+    expect(metresBetween({ lat: 59.437, lng: 24.7536 }, { lat: 59.437, lng: 24.7536 })).toBe(0);
+    expect(distanceLabel(380)).toBe("400 m");
+    expect(distanceLabel(1240)).toBe("1.2 km");
+  });
+  it("links to Google Maps places", () => expect(mapsPlaceUrl("Café Sperl", "ChIJ123")).toBe("https://www.google.com/maps/search/?api=1&query=Caf%C3%A9%20Sperl&query_place_id=ChIJ123"));
 });

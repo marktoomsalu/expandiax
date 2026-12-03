@@ -29,6 +29,7 @@ export async function addPlaces(planId: string, places: NewPlace[]): Promise<num
       source: p.source,
       source_label: (p.source_label ?? "").slice(0, 80),
       url: p.url && /^https:\/\//.test(p.url) ? p.url.slice(0, 1000) : null,
+      google_place_id: p.google_place_id && /^[A-Za-z0-9_-]{10,300}$/.test(p.google_place_id) ? p.google_place_id : null,
     });
   }
   if (!rows.length) return 0;
