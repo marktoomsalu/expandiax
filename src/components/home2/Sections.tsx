@@ -5,10 +5,8 @@ import { StoreBadges } from "@/components/AppStoreBadge";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/appStore";
 import { company } from "@/lib/company";
 import { GetAppButton } from "./GetAppButton";
+import { INSTAGRAM_URL, Socials, TIKTOK_URL } from "./Socials";
 
-// Same as the site footer (SiteChrome is a client module, so not imported from there).
-const INSTAGRAM_URL = "https://www.instagram.com/expandiax.app/";
-const TIKTOK_URL = "https://www.tiktok.com/@expandiax";
 
 /** Floating bar at the top: the mark, where to go, and the one thing to do. */
 export function PillNav() {
@@ -19,6 +17,7 @@ export function PillNav() {
           <Image src="/wordmark.svg" alt="ExpandiaX" width={1780} height={522} priority className="h-[1.2rem] w-auto md:h-7" />
         </Link>
         <div className="flex items-center whitespace-nowrap text-[0.8rem] md:gap-1 md:text-sm">
+          <Socials className="mr-1 hidden border-r border-white/10 pr-2 md:flex" />
           <Link href="/explore" className="hidden rounded-full px-2 py-2 text-white/75 sm:inline transition hover:text-white md:px-3">
             Explore
           </Link>

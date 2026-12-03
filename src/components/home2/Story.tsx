@@ -15,7 +15,7 @@ import { byCountry, FRIENDS } from "./FriendsMap";
 import s from "./home2.module.css";
 
 /* ------------------------------------------------------------------ */
-/* The camera roll: real photos, each from a place                     */
+/* The camera roll: real photos, trips and events                     */
 /* ------------------------------------------------------------------ */
 
 const ROLL = [
@@ -36,13 +36,20 @@ const ROLL = [
   "TZ",
   "CA",
 ];
-// Desktop 8×4, phone 4×5; the scan finds them left to right.
-const TILES = Array.from({ length: 32 }, (_, i) => ({
-  code: ROLL[(i * 5 + Math.floor(i / 8) * 3) % 16],
-  col: i % 8,
-  row: Math.floor(i / 8),
-  i,
-}));
+// Concerts, festivals, matches and races (public/site/events, from Unsplash).
+const EVENTS = Array.from({ length: 16 }, (_, i) => `/site/events/e${String(i + 1).padStart(2, "0")}.jpg`);
+// Desktop 8×4, phone 4×5; the scan finds them left to right. Every photo
+// once, trips and events taking turns like a chessboard on either grid.
+const TILES = (() => {
+  const trips = ROLL.map((c) => `/site/photos/${c}.jpg`);
+  const events = [...EVENTS];
+  return Array.from({ length: 32 }, (_, i) => ({
+    src: ((i % 4) + Math.floor(i / 4)) % 2 ? events.shift()! : trips.shift()!,
+    col: i % 8,
+    row: Math.floor(i / 8),
+    i,
+  }));
+})();
 
 /* What the scan brings back, in the order it finds them */
 export const FOUND = [
@@ -55,6 +62,7 @@ export const FOUND = [
   },
   {
     icon: "🎵",
+    photo: "/site/events/e02.jpg",
     title: "Velvet Coast",
     sub: "Live at Harbour Arena · Aug 2025",
     tag: "Concert",
@@ -76,6 +84,7 @@ export const FOUND = [
   },
   {
     icon: "⚽",
+    photo: "/site/events/e06.jpg",
     title: "Olympic Stadium",
     sub: "Helsinki · Jul 2025",
     tag: "Match",
@@ -90,6 +99,8 @@ export const FOUND = [
   },
 ];
 const PHOTOS = 2481;
+/** A found memory's picture: its own, or its country's; none for plain icons. */
+const photoOf = (f: (typeof FOUND)[number]) => ("photo" in f ? f.photo : /^[A-Z]{2}$/.test(f.icon) ? `/site/photos/${f.icon}.jpg` : null);
 const SCAN_MS = 4200;
 
 /* ------------------------------------------------------------------ */
@@ -246,7 +257,7 @@ export function Story() {
                   )}
                 >
                   <Image
-                    src={`/site/photos/${t.code}.jpg`}
+                    src={t.src}
                     alt=""
                     fill
                     sizes="(min-width: 768px) 13vw, 26vw"
@@ -593,9 +604,9 @@ export function ScanScreen({
             )}
           >
             <span className="relative flex h-[11cqw] w-[11cqw] shrink-0 items-center justify-center overflow-hidden rounded-[2.6cqw] bg-gradient-to-br from-[#2b0b2e] to-[#4a1450] text-[5cqw]">
-              {f.icon.length === 2 && /^[A-Z]+$/.test(f.icon) ? (
+              {photoOf(f) ? (
                 <Image
-                  src={`/site/photos/${f.icon}.jpg`}
+                  src={photoOf(f)!}
                   alt=""
                   fill
                   sizes="48px"

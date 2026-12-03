@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 import { StoreBadges } from "@/components/AppStoreBadge";
 import { Phone } from "./Phone";
+import { Socials } from "./Socials";
 import { FriendsScreen } from "./FriendsScreen";
 import { CountryScreen } from "./CountryScreen";
 import { WorldConnect } from "./WorldConnect";
@@ -150,6 +151,7 @@ export function MobileStory() {
               Explore the web app &rarr;
             </Link>
             <p className="mt-1.5 text-xs text-white/50">Free to explore. No ads. No subscriptions.</p>
+            <Socials className="-ml-2 mt-3" size={18} />
           </div>
 
           <div ref={scanBox.ref} className="mt-12">
