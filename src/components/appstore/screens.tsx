@@ -11,6 +11,7 @@ import { RatingStars } from "@/components/Rating";
 import { EVENT_TYPES, eventTypeMeta } from "@/lib/events";
 import { flagGradientColors } from "@/lib/flagColors";
 import { cn } from "@/lib/utils";
+import { BoardingPass } from "@/components/explore/BoardingPass";
 import { TOTAL_COUNTRIES } from "@/lib/countries";
 
 // Sample content for the App Store screenshots. Photos are free-licence
@@ -353,5 +354,54 @@ export function ChatScreen() {
         </div>
       </div>
     </>
+  );
+}
+
+/**
+ * Explore with your travel twin (the real boarding pass), made-up people:
+ * for posters and screenshots.
+ */
+export function TwinScreen() {
+  const people = [
+    { n: "Mia", c: "#FA51A2" },
+    { n: "Jonas", c: "#4a1450" },
+    { n: "Sofia", c: "#FB7822" },
+    { n: "Leo", c: "#2b0b2e" },
+  ];
+  return (
+    <div className="mx-auto max-w-2xl px-5 pt-7">
+      <p className="eyebrow">Explore</p>
+      <h1 className="mt-2 text-3xl">
+        People you&rsquo;d <span className="italic text-accent">click with</span>
+      </h1>
+      <div className="mt-4 flex gap-4">
+        {people.map((p) => (
+          <div key={p.n} className="flex flex-col items-center gap-1">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full font-serif text-lg text-white" style={{ background: p.c }}>
+              {p.n[0]}
+            </span>
+            <span className="text-xs">{p.n}</span>
+          </div>
+        ))}
+      </div>
+      <div className="mt-6">
+        <BoardingPass
+          me={{ display_name: "Kadri Tamm", avatar_url: null, username: "kadri" }}
+          twins={[
+            {
+              id: "00000000-0000-0000-0000-000000000001",
+              username: "lukas.berg",
+              display_name: "Lukas Berg",
+              avatar_url: null,
+              visibility: "public",
+              countries: 31,
+              reason: "You've both seen Velvet Coast live · 17 countries in common · Also from Estonia",
+              score: 9,
+              following: false,
+            },
+          ]}
+        />
+      </div>
+    </div>
   );
 }

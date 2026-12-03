@@ -96,7 +96,8 @@ export function BoardingPass({ me, twins }: { me: Face & { username: string }; t
 
       {twin ? (
         <div key={twin.id} className="animate-[twin-in_.35s_ease-out]">
-          <style>{`@keyframes twin-in{from{opacity:0;transform:translateX(12px)}}@media (prefers-reduced-motion:reduce){[class*="twin-in"]{animation:none!important}}`}</style>
+          {/* As raw CSS: as text, React escapes the quotes and the page has to be redrawn on load. */}
+          <style dangerouslySetInnerHTML={{ __html: `@keyframes twin-in{from{opacity:0;transform:translateX(12px)}}@media (prefers-reduced-motion:reduce){[class*="twin-in"]{animation:none!important}}` }} />
           <div className="px-4 pb-5 pt-4">
             <div className="flex items-center justify-between gap-2">
               <Passenger p={me} label="PASSENGER" href={`/u/${me.username}`} />

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { PhoneScreen } from "@/components/appstore/PhoneScreen";
-import { ChatScreen, CreateScreen, EventScreen, FeedScreen, ThenScreen, WorldScreen } from "@/components/appstore/screens";
+import { ChatScreen, CreateScreen, EventScreen, FeedScreen, ThenScreen, TwinScreen, WorldScreen } from "@/components/appstore/screens";
 
 // Dev-only: phone screens for the App Store screenshot set, captured by
 // scripts/appstore-screenshots.mjs. Never served in production.
@@ -13,6 +13,7 @@ const SCREENS = {
   then: { tab: "feed", Screen: ThenScreen },
   create: { tab: null, Screen: CreateScreen },
   chat: { tab: "feed", Screen: ChatScreen },
+  twin: { tab: "feed", Screen: TwinScreen },
 } as const;
 
 export default function AppStoreScreen({ params, searchParams }: { params: { slug: string }; searchParams: { os?: string; chat?: string } }) {
