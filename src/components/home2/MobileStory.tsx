@@ -9,7 +9,7 @@ import { FriendsScreen } from "./FriendsScreen";
 import { CountryScreen } from "./CountryScreen";
 import { WorldConnect } from "./WorldConnect";
 import { loadLand } from "./world";
-import { DiscoverScreen, FOUND, ScrollCue, useSaveData, useScan } from "./Story";
+import { DiscoverScreen, FOUND, useSaveData, useScan } from "./Story";
 
 /** True once the element has come near the screen; `on` while it's actually on it. */
 function useInView<T extends HTMLElement>(margin = "300px") {
@@ -94,12 +94,14 @@ const grad = "bg-gradient-to-r from-[#FA51A2] to-[#FB7822] bg-clip-text italic t
 
 function Part({ eyebrow, title, accent, children, glow }: { eyebrow: string; title: string; accent: string; children: React.ReactNode; glow: string }) {
   return (
-    <section className="relative overflow-hidden px-5 py-16">
+    <section data-slide className="relative overflow-hidden px-5 py-16">
       <div aria-hidden className="absolute inset-x-0 top-[30%] h-[70%]" style={{ background: `radial-gradient(50% 45% at 50% 55%, ${glow}40 0%, transparent 70%)` }} />
       <div className="relative">
         <p className="text-[0.68rem] font-semibold uppercase tracking-[0.26em] text-[#ffd1e8]/75">{eyebrow}</p>
-        <h2 className="mt-3 font-serif text-[2.1rem] leading-[1.04]">
-          {title} <span className={grad}>{accent}</span>
+        <h2 className="mt-3 font-serif text-[clamp(1.4rem,6.3vw,2.1rem)] leading-[1.08]">
+          {title}
+          <br />
+          <span className={grad}>{accent}</span>
         </h2>
         {children}
       </div>
@@ -127,12 +129,16 @@ export function MobileStory() {
   return (
     <div className="bg-[#361739] text-white md:hidden">
       {/* Opening */}
-      <section className="relative overflow-hidden px-5 pb-16 pt-24">
+      <section data-slide className="relative overflow-hidden px-5 pb-16 pt-24">
         <div aria-hidden className="absolute inset-x-0 top-[45%] h-[55%] bg-[radial-gradient(50%_45%_at_50%_55%,rgba(250,81,162,0.25)_0%,transparent_70%)]" />
         <div className="relative">
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.26em] text-[#ffd1e8]/75">A new way to remember</p>
-          <h1 className="mt-3 font-serif text-[2.2rem] leading-[1.04] tracking-tight">
-            Your memories deserve more than a camera roll. <span className={grad}>Rediscover them in seconds.</span>
+          <h1 className="mt-3 font-serif text-[clamp(1.55rem,7.2vw,2.2rem)] leading-[1.08] tracking-tight">
+            Your memories deserve
+            <br />
+            more than a camera roll.
+            <br />
+            <span className={grad}>Rediscover them in seconds.</span>
           </h1>
           <p className="mt-4 text-[0.95rem] leading-relaxed text-white/75">
             Automatically discover your past trips, concerts, festivals and other experiences from your photos. Build your personal world map, explore where
@@ -146,7 +152,6 @@ export function MobileStory() {
             <p className="mt-1.5 text-xs text-white/50">Free to explore. No ads. No subscriptions.</p>
           </div>
 
-          <ScrollCue className="!bottom-auto top-[calc(100svh-10rem)] z-20 bg-[#361739]/70 backdrop-blur-sm" />
           <div ref={scanBox.ref} className="mt-12">
             <Phone className={phone}>
               <DiscoverScreen shown={shown} done={p >= 1} countRef={count} onAgain={again} lite />
@@ -167,7 +172,7 @@ export function MobileStory() {
         </div>
       </Part>
 
-      <Part eyebrow="The experience network" title="The best travel guides" accent="might already be your friends." glow="#8b5cf6">
+      <Part eyebrow="The experience network" title="The best travel guides might" accent="already be your friends." glow="#8b5cf6">
         <p className="mt-3 text-[0.95rem] leading-relaxed text-white/75">
           See where your friends have travelled, discover their favourite places and ask for recommendations from people you trust. Met someone new? Use
           World Connect to instantly discover which parts of the world you&rsquo;ve both explored.
@@ -183,7 +188,7 @@ export function MobileStory() {
         </a>
       </Part>
 
-      <Part eyebrow="What’s next" title="Your next favourite memory" accent="hasn’t happened yet." glow="#FB7822">
+      <Part eyebrow="Get inspired" title="Your next favourite memory" accent="hasn’t happened yet." glow="#FB7822">
         <p className="mt-3 text-[0.95rem] leading-relaxed text-white/75">
           Get inspired by other people&rsquo;s experiences. Discover new destinations and events, connect with people who share your interests and find
           stays, flights and things to do for your next adventure.

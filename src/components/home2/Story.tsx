@@ -351,15 +351,19 @@ export function Story() {
           ref={(el) => {
             steps.current[0] = el;
           }}
+          data-slide
           className="relative mx-auto flex min-h-[100svh] max-w-6xl items-start px-5 pt-24 md:items-center md:pt-0"
         >
           <div className="max-w-xl md:pr-10">
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-[#ffd1e8]/75">
               A new way to remember
             </p>
-            <h1 className="mt-3 font-serif text-[2.4rem] leading-[1.03] tracking-tight md:text-[3.3rem]">
-              Your memories deserve more than a camera roll.{" "}
-              <span className="bg-gradient-to-r from-[#FA51A2] to-[#FB7822] bg-clip-text italic text-transparent">
+            <h1 className="mt-3 whitespace-nowrap font-serif text-[2.4rem] leading-[1.08] tracking-tight md:text-[2.8rem]">
+              Your memories deserve
+              <br />
+              more than a camera roll.
+              <br />
+              <span className="bg-gradient-to-r from-[#FA51A2] to-[#FB7822] bg-clip-text pr-1 italic text-transparent">
                 Rediscover them in seconds.
               </span>
             </h1>
@@ -382,7 +386,6 @@ export function Story() {
               </p>
             </div>
           </div>
-          <ScrollCue />
         </div>
 
         <Chapter
@@ -403,8 +406,8 @@ export function Story() {
             steps.current[2] = el;
           }}
           eyebrow="The experience network"
-          title="The best travel guides"
-          accent="might already be your friends."
+          title="The best travel guides might"
+          accent="already be your friends."
           link={{ href: "#friends-map", label: "Explore the friends map" }}
         >
           See where your friends have travelled, discover their favourite
@@ -417,7 +420,7 @@ export function Story() {
           refFn={(el) => {
             steps.current[3] = el;
           }}
-          eyebrow="What’s next"
+          eyebrow="Get inspired"
           title="Your next favourite memory"
           accent="hasn’t happened yet."
         >
@@ -427,23 +430,6 @@ export function Story() {
         </Chapter>
       </div>
     </section>
-  );
-}
-
-/** A small arrow at the bottom of the opening: on to the next part, no scrolling needed. */
-export function ScrollCue({ className }: { className?: string }) {
-  return (
-    <button
-      type="button"
-      aria-label="Next"
-      onClick={() => window.scrollBy({ top: window.innerHeight * 0.92, behavior: "smooth" })}
-      className={cn(
-        "absolute bottom-6 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white motion-safe:animate-bounce",
-        className
-      )}
-    >
-      <ArrowDown size={18} aria-hidden />
-    </button>
   );
 }
 
@@ -465,15 +451,17 @@ function Chapter({
   return (
     <div
       ref={refFn}
+      data-slide
       className="mx-auto flex min-h-[100svh] max-w-6xl items-end px-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:items-center md:px-5 md:pb-0"
     >
-      <div className="relative z-30 max-w-md rounded-[28px] bg-[#361739]/85 p-5 backdrop-blur-xl md:bg-transparent md:p-0 md:backdrop-blur-none">
+      <div className="relative z-30 max-w-md rounded-[28px] bg-[#361739]/85 p-5 backdrop-blur-xl md:max-w-[34rem] md:bg-transparent md:p-0 md:backdrop-blur-none">
         <p className="text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-[#ffd1e8]/75">
           {eyebrow}
         </p>
-        <h2 className="mt-3 font-serif text-[2.1rem] leading-[1.02] md:text-[3.6rem]">
-          {title}{" "}
-          <span className="bg-gradient-to-r from-[#FA51A2] to-[#FB7822] bg-clip-text italic text-transparent">
+        <h2 className="mt-3 font-serif text-[2.1rem] leading-[1.06] md:whitespace-nowrap md:text-[2.55rem]">
+          {title}
+          <br />
+          <span className="bg-gradient-to-r from-[#FA51A2] to-[#FB7822] bg-clip-text pr-1 italic text-transparent">
             {accent}
           </span>
         </h2>
@@ -744,7 +732,7 @@ function Extras({ active }: { active: number }) {
       </Extra>
       <Extra
         on={active === 1}
-        className="-left-[30%] bottom-[16%] w-[118px] md:-left-[52%] md:w-[190px]"
+        className="-left-[30%] bottom-[16%] w-[118px] md:left-auto md:-right-[46%] md:bottom-[6%] md:w-[180px]"
         delay={220}
       >
         <div className={cn(card, "-rotate-6 p-1.5 pb-0")}>

@@ -4,6 +4,7 @@ import { Story } from "@/components/home2/Story";
 import { MobileStory } from "@/components/home2/MobileStory";
 import { FriendsMap } from "@/components/home2/FriendsMap";
 import { FinalCTA, PartnersBand, PillNav } from "@/components/home2/Sections";
+import { SlideCue } from "@/components/home2/SlideCue";
 import { appJsonLd, jsonLd } from "@/lib/seo";
 
 const PREVIEW = { url: "https://expandiax.com/link-preview.jpg", width: 1200, height: 630, alt: "ExpandiaX: Your world, remembered." };
@@ -34,6 +35,8 @@ export default async function HomePage() {
       <FriendsMap />
       <PartnersBand />
       <FinalCTA qr={qr} />
+      {/* The arrow at the bottom, through the whole story: on to the next part. */}
+      <SlideCue />
     </div>
   );
 }
