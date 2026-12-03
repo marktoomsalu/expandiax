@@ -8,7 +8,7 @@ import { plansOn } from "@/lib/plans/release";
 import { nextPlan } from "@/lib/plans/planData";
 import { countdownLabel, dateRangeLabel, todayIn } from "@/lib/plans/core";
 
-/** My World: the next trip you're planning, or a quiet way to plan one (Before you go, app 1.4). */
+/** My World: the next trip you're planning, or a quiet way to plan one (Before you go, app 1.3). */
 export async function NextTripCard({ userId }: { userId: string }) {
   if (!(await plansOn())) return null;
   const today = todayIn(null);

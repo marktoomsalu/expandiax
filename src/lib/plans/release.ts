@@ -5,15 +5,15 @@ import { compareVersions } from "@/lib/appVersion";
 import { adminId } from "@/lib/adminAuth";
 
 // Before you go (trip plans, upcoming event pages, Google Maps places)
-// comes with app 1.4. The website never shows it before the App Store
+// comes with app 1.3. The website never shows it before the App Store
 // does (memory: release together), except to:
-//  - an app that is itself 1.4 or newer (TestFlight builds, then everyone
+//  - an app that is itself 1.3 or newer (TestFlight builds, then everyone
 //    who updated), which says its version in the `xv` cookie
 //    (AppVersionCookie), and
 //  - admins, to try it on the web.
-// Once 1.4 is on the App Store it's on for everyone, web included.
+// Once 1.3 is on the App Store it's on for everyone, web included.
 
-export const PLANS_VERSION = "1.4";
+export const PLANS_VERSION = "1.3";
 export const APP_VERSION_COOKIE = "xv";
 
 const storeIos = cache(async (): Promise<string | null> => {

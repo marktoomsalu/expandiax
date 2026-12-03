@@ -26,7 +26,7 @@ export type CarouselCard = {
   priceFrom?: { amount: number; currency: string } | null;
   moreDates?: number;
   badge?: string | null; // e.g. "You've seen them live"
-  /** Its own page here (Before you go, app 1.4): who's going, talk, good to know. */
+  /** Its own page here (Before you go, app 1.3): who's going, talk, good to know. */
   page?: string | null;
   source?: EventSource;
 };

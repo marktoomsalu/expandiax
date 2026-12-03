@@ -6,7 +6,7 @@ import { isNativePlatform } from "@/lib/capacitor";
 import { compareVersions } from "@/lib/appVersion";
 
 // Same as PLANS_VERSION (lib/plans/release, a server module).
-const NEWEST_GATED = "1.4";
+const NEWEST_GATED = "1.3";
 
 /**
  * In the app: tells the website which app version this is (the `xv`

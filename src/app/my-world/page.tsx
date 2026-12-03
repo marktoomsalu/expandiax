@@ -136,7 +136,7 @@ export default async function MyWorldPage() {
       {/* Started without their photos? The way back to finding their world in them (iPhone app only). */}
       <PhotoDiscoveryNudge />
 
-      {/* Before you go (app 1.4): the next trip being planned. */}
+      {/* Before you go (app 1.3): the next trip being planned. */}
       <Suspense fallback={null}>
         <NextTripCard userId={user.id} />
       </Suspense>

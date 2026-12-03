@@ -1,5 +1,5 @@
 -- ============================================================
--- 092: Before you go (app 1.4)
+-- 092: Before you go (app 1.3)
 --
 -- 1. trip_plans: a trip you're planning (a country, dates, the towns).
 --    Private to you. It never counts as "been there" until the trip is
