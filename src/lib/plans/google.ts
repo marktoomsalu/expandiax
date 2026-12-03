@@ -1,4 +1,5 @@
 import "server-only";
+import { adminId } from "@/lib/adminAuth";
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 // Google Maps places through Google's Data Portability API: with the
@@ -18,6 +19,18 @@ export const CALLBACK_PATH = "/api/google/callback";
 
 export function portabilityConfigured(): boolean {
   return !!(process.env.GOOGLE_PORTABILITY_CLIENT_ID && process.env.GOOGLE_PORTABILITY_CLIENT_SECRET);
+}
+
+/**
+ * Whether this person may use "Connect Google Maps". Until Google has
+ * verified the app (then set GOOGLE_PORTABILITY_VERIFIED=1), only test
+ * users can get through Google's consent screen, so the button shows
+ * for admins only; everyone else uses a Takeout file or a link.
+ */
+export async function canConnect(): Promise<boolean> {
+  if (!portabilityConfigured()) return false;
+  if (process.env.GOOGLE_PORTABILITY_VERIFIED === "1") return true;
+  return !!(await adminId());
 }
 
 const secret = (purpose: string) => createHash("sha256").update(`${process.env.SUPABASE_SERVICE_ROLE_KEY ?? ""}|${purpose}`).digest();

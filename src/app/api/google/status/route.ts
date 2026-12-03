@@ -3,7 +3,7 @@ import { getAuthUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { plansOn } from "@/lib/plans/release";
 import { checkPortability } from "@/lib/plans/importPlaces";
-import { portabilityConfigured } from "@/lib/plans/google";
+import { canConnect } from "@/lib/plans/google";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -20,7 +20,7 @@ export async function GET() {
   ]);
   let status = latest?.status ?? null;
   if (latest?.status === "pending") status = await checkPortability(admin, latest).catch(() => "pending");
-  return NextResponse.json({ status, places: count ?? 0, connectable: portabilityConfigured() });
+  return NextResponse.json({ status, places: count ?? 0, connectable: await canConnect() });
 }
 
 // Forget every Google place kept (they can bring them in again any time).
