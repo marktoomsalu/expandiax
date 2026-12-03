@@ -91,6 +91,43 @@ export async function sendBeforeYouGo(admin: SupabaseClient, now = new Date()): 
     }
   }
 
+  // Friends who planned a trip together: their own "welcome home" (the trip in their own world).
+  const { data: friendsOn } = await admin
+    .from("plan_members")
+    .select("plan_id, user_id, trip_plans!inner(id, user_id, kind, title, stops, places, event_key, country_code, end_date)")
+    .eq("status", "joined")
+    .is("welcome_sent_at", null)
+    .is("became_visit_id", null)
+    .eq("trip_plans.kind", "trip")
+    .gte("trip_plans.end_date", iso(now.getTime() - 6 * DAY))
+    .lte("trip_plans.end_date", iso(now.getTime()))
+    .limit(500);
+  type FriendRow = { plan_id: string; user_id: string; trip_plans: { id: string; user_id: string; kind: string; title: string; stops: unknown; places: string; event_key: string | null; country_code: string | null; end_date: string } };
+  const friendRows = ((friendsOn ?? []) as unknown as FriendRow[]).filter((r) => r.user_id !== r.trip_plans.user_id);
+  if (friendRows.length) {
+    const extra = [...new Set(friendRows.map((r) => r.user_id))].filter((id) => !devices.has(id));
+    if (extra.length) {
+      const [{ data: allow2 }, { data: tokens2 }] = await Promise.all([
+        admin.from("profiles").select("id").in("id", extra).eq("push_reminders", true),
+        admin.from("device_tokens").select("user_id, token, platform, timezone").in("user_id", extra),
+      ]);
+      for (const a of allow2 ?? []) allowed.add(a.id as string);
+      for (const t of (tokens2 ?? []) as (Device & { user_id: string })[]) devices.set(t.user_id, [...(devices.get(t.user_id) ?? []), t]);
+    }
+  }
+  for (const r of friendRows) {
+    const tz = devices.get(r.user_id)?.[0]?.timezone ?? null;
+    const p = r.trip_plans;
+    const done = () => admin.from("plan_members").update({ welcome_sent_at: now.toISOString() }).eq("plan_id", r.plan_id).eq("user_id", r.user_id);
+    if (todayIn(tz, now) > iso(Date.parse(`${p.end_date}T00:00:00Z`) + 5 * DAY) || !allowed.has(r.user_id)) {
+      await done();
+      continue;
+    }
+    if (!welcomeDue({ end_date: p.end_date, welcome_sent_at: null, became_visit_id: null }, tz, now)) continue;
+    const c = countryByCode(p.country_code);
+    if (await send(r.user_id, "plan_welcome", { place: planName(p as unknown as TripPlan, (code) => countryByCode(code)?.name, p.country_code), flag: c?.flag ?? "" }, `/plans/${p.id}`, `plan:${p.id}`)) await done();
+  }
+
   for (const g of going) {
     const userId = g.user_id as string;
     const tz = devices.get(userId)?.[0]?.timezone ?? null;

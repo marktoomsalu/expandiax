@@ -7,23 +7,45 @@ import { countryByCode } from "@/lib/countries";
 import { eventPhotoKind, eventStockPhoto } from "@/lib/stockPhotos";
 import { StockImage } from "@/components/StockImage";
 import { nearbyPlaces, placesConfigured } from "@/lib/plans/googlePlaces";
-import { countdownLabel, daysBetween, distanceLabel, mapsDirectionsUrl, mapsPlaceUrl, metresBetween, planPhase, todayIn, type PlanPlace, type TripPlan } from "@/lib/plans/core";
+import { countdownLabel, daysBetween, distanceLabel, mapsDirectionsUrl, mapsPlaceUrl, metresBetween, planPhase, todayIn, type TripPlan } from "@/lib/plans/core";
 import type { Upcoming } from "@/lib/plans/upcoming";
-import { PlanList } from "@/components/plans/PlanList";
+import { PlanBoard, type BoardPlace } from "@/components/plans/PlanBoard";
+import { DriftPhoto, HeroPeople, InviteBanner, JoinRequests, Rise, type Face } from "@/components/plans/TogetherParts";
+import { Tickets } from "@/components/plans/Tickets";
+import type { Member, Together } from "@/lib/plans/planData";
 import { AddToPlan } from "@/components/plans/AddToPlan";
 import { CategoryIcon } from "@/components/plans/CategoryIcon";
 import { FromGoogle } from "@/components/plans/PlacePicker";
 import { PlanActions, PlanChecklist } from "@/components/plans/PlanParts";
 import { WereYouThere } from "@/components/plans/UpcomingParts";
 
-type Face = { id: string; username: string; display_name: string; avatar_url: string | null };
 
 function dayLabel(date: string) {
   return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
 /** An event you're planning: your checklist, food nearby, your list, and (for one on sale) who's going and talk. */
-export async function EventPlan({ plan, places, userId }: { plan: TripPlan; places: PlanPlace[]; userId: string }) {
+export async function EventPlan({
+  plan,
+  places,
+  userId,
+  together,
+  canEdit,
+  inviter,
+  candidates,
+  owner,
+}: {
+  plan: TripPlan;
+  places: BoardPlace[];
+  userId: string;
+  together: Together;
+  canEdit: boolean;
+  inviter: Member | null;
+  candidates: (Face & { note: string })[];
+  owner: boolean;
+}) {
+  const joined = together.members.filter((m) => m.status === "joined");
+  const requested = together.members.filter((m) => m.status === "requested");
   const supabase = createClient();
   const e = plan.event ?? {};
   const today = todayIn(null);
@@ -50,25 +72,30 @@ export async function EventPlan({ plan, places, userId }: { plan: TripPlan; plac
 
   return (
     <div className="mx-auto max-w-2xl pb-24">
-      <div className="relative flex h-64 items-end overflow-hidden bg-[#14110d] sm:mt-4 sm:rounded-3xl md:h-72">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {e.image ? <img src={e.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-85" /> : stock && <StockImage photo={stock} sizes="(max-width: 672px) 100vw, 672px" aspect="16:9" priority className="opacity-85" />}
+      <div className="relative flex h-[300px] items-end overflow-hidden bg-[#14110d] sm:mt-4 sm:rounded-[32px] md:h-80">
+        <DriftPhoto>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {e.image ? <img src={e.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-85" /> : stock && <StockImage photo={stock} sizes="(max-width: 672px) 100vw, 672px" aspect="16:9" priority className="opacity-85" />}
+        </DriftPhoto>
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30" aria-hidden />
-        <Link href="/plans" aria-label="Your plans" className="absolute left-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur hover:bg-black/50">
+        <Link href="/plans" aria-label="Your plans" className="absolute left-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur hover:bg-black/50">
           <ArrowLeft size={19} />
         </Link>
-        <div className="relative w-full px-5 pb-5 text-white">
+        <Rise delay={0.1} className="relative w-full px-5 pb-5 text-white">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">{phase === "over" ? "Your event" : `Your next event · ${countdownLabel(plan, today).toLowerCase()}`}</p>
           <h1 className="mt-1 font-serif text-4xl leading-none md:text-5xl">{plan.title}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm text-white/85">
             <MapPin size={13} aria-hidden /> {[venueLine, dayLabel(plan.start_date)].filter(Boolean).join(" · ")}
             {country && ` ${country.flag}`}
           </p>
-        </div>
+          <HeroPeople planId={plan.id} members={joined} me={userId} candidates={candidates} canInvite={canEdit && phase !== "over"} />
+        </Rise>
       </div>
 
       <div className="px-5">
-        {phase === "over" && (
+        {together.members.some((m) => m.id === userId && m.status === "invited") && <InviteBanner planId={plan.id} by={inviter} eventKey={key} />}
+        {canEdit && requested.length > 0 && <JoinRequests planId={plan.id} people={requested} />}
+        {phase === "over" && canEdit && (
           <WereYouThere
             event={{ event_key: key ?? `plan-${plan.id}`, name: plan.title, event_date: plan.start_date, venue: e.venue ?? "", city: e.city ?? "", country_code: plan.country_code, category: e.category ?? "other", url: e.url ?? null, image: e.image ?? null }}
           />
@@ -85,7 +112,7 @@ export async function EventPlan({ plan, places, userId }: { plan: TripPlan; plac
           </div>
         )}
 
-        {phase !== "over" && (
+        {phase !== "over" && canEdit && (
           <section className="mt-8">
             <h2 className="font-serif text-2xl">Your plan</h2>
             <PlanChecklist
@@ -100,19 +127,29 @@ export async function EventPlan({ plan, places, userId }: { plan: TripPlan; plac
           </section>
         )}
 
-        {phase !== "over" && at && placesConfigured() && (
+        {phase !== "over" && joined.length > 1 && <Tickets planId={plan.id} me={userId} people={joined.map((m) => ({ ...m, has: m.has_ticket }))} canEdit={canEdit} />}
+
+        {phase !== "over" && at && placesConfigured() && canEdit && (
           <Suspense fallback={null}>
             <FoodNearby planId={plan.id} at={at} />
           </Suspense>
         )}
 
-        <PlanList
-          planId={plan.id}
+        <PlanBoard
+          plan={plan}
+          places={places}
+          members={joined}
+          votes={together.votes}
+          polls={together.polls}
+          messages={together.messages}
+          me={userId}
+          canEdit={canEdit}
           countries={plan.country_code ? [plan.country_code] : []}
           near={at}
           areaName={venueName}
           countryName={country?.name ?? ""}
-          places={places}
+          stops={at ? [{ name: venueName, place_id: e.place_id ?? null, lat: at.lat, lng: at.lng, country_code: plan.country_code, scale: "place" }] : []}
+          tabs={["ideas", "map", "together"]}
           google={false}
         />
 
@@ -154,7 +191,7 @@ export async function EventPlan({ plan, places, userId }: { plan: TripPlan; plac
           </section>
         )}
 
-        <PlanActions planId={plan.id} name={plan.title} />
+        {canEdit && <PlanActions planId={plan.id} name={plan.title} owner={owner} />}
       </div>
     </div>
   );

@@ -76,7 +76,7 @@ function PlanCard({ plan, today }: { plan: Awaited<ReturnType<typeof loadPlans>>
         <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
           {event ? <Ticket size={12} aria-hidden /> : <Plane size={12} aria-hidden />} {event ? "Event" : "Trip"}
         </span>
-        <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#2b0b2e]">{countdownLabel(plan, today)}</span>
+        <span className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-semibold ${plan.myStatus === "invited" ? "bg-accent text-white" : "bg-white/90 text-[#2b0b2e]"}`}>{plan.myStatus === "invited" ? "You're invited" : countdownLabel(plan, today)}</span>
         <span className="absolute inset-x-0 bottom-0 px-5 pb-4 text-white">
           <span className="block font-serif text-3xl leading-none">
             {!event && c ? `${c.flag} ` : ""}

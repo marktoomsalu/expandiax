@@ -9,14 +9,19 @@ import { openChat, type ChatPerson } from "@/lib/chat";
 import { cn } from "@/lib/utils";
 
 /** Change the trip's dates and stops, or let the plan go. */
-export function PlanActions({ planId, name, editable = false }: { planId: string; name: string; editable?: boolean }) {
+export function PlanActions({ planId, name, editable = false, owner = true }: { planId: string; name: string; editable?: boolean; owner?: boolean }) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function remove() {
     setBusy(true);
-    await createClient().from("trip_plans").delete().eq("id", planId);
+    const supabase = createClient();
+    if (owner) await supabase.from("trip_plans").delete().eq("id", planId);
+    else {
+      const { data } = await supabase.auth.getUser();
+      if (data.user) await supabase.from("plan_members").delete().eq("plan_id", planId).eq("user_id", data.user.id);
+    }
     router.replace("/plans");
     router.refresh();
   }
@@ -25,9 +30,9 @@ export function PlanActions({ planId, name, editable = false }: { planId: string
     <div className="mt-10 border-t border-line pt-5 text-sm">
       {asking ? (
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-muted">Remove {name} and its list from your plans?</span>
+          <span className="text-muted">{owner ? `Remove ${name} and its list for everyone planning it?` : `Leave ${name}? You can be invited again.`}</span>
           <button type="button" onClick={remove} disabled={busy} className="font-semibold text-red-600 dark:text-red-400">
-            {busy ? "Removing…" : "Remove"}
+            {busy ? "…" : owner ? "Remove" : "Leave"}
           </button>
           <button type="button" onClick={() => setAsking(false)} className="text-muted hover:text-ink">
             Keep it
@@ -41,7 +46,7 @@ export function PlanActions({ planId, name, editable = false }: { planId: string
             </Link>
           )}
           <button type="button" onClick={() => setAsking(true)} className="inline-flex items-center gap-1.5 hover:text-ink">
-            <Trash2 size={14} aria-hidden /> Remove plan
+            <Trash2 size={14} aria-hidden /> {owner ? "Remove plan" : "Leave plan"}
           </button>
         </div>
       )}
@@ -69,7 +74,7 @@ type Visit = { code: string; name: string; towns: { name: string; lat: number | 
  * countries (with these dates and its stops as the places), then go add
  * the photos (to the first country's).
  */
-export function WelcomeHome({ plan, userId, placeName, visits }: { plan: { id: string; start_date: string; end_date: string }; userId: string; placeName: string; visits: Visit[] }) {
+export function WelcomeHome({ plan, userId, placeName, visits, owner = true }: { plan: { id: string; start_date: string; end_date: string }; userId: string; placeName: string; visits: Visit[]; owner?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -105,7 +110,9 @@ export function WelcomeHome({ plan, userId, placeName, visits }: { plan: { id: s
       setFailed(true);
       return;
     }
-    await createClient().from("trip_plans").update({ became_visit_id: first, welcome_sent_at: new Date().toISOString() }).eq("id", plan.id);
+    // The owner's trip on the plan itself; a friend's on their own place in it.
+    if (owner) await createClient().from("trip_plans").update({ became_visit_id: first, welcome_sent_at: new Date().toISOString() }).eq("id", plan.id);
+    else await createClient().from("plan_members").update({ became_visit_id: first, welcome_sent_at: new Date().toISOString() }).eq("plan_id", plan.id).eq("user_id", userId);
     router.push(`/my-world/${visits[0].code.toLowerCase()}/visits/${first}`);
   }
 
