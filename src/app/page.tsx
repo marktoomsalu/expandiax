@@ -4,6 +4,7 @@ import { Story } from "@/components/home2/Story";
 import { MobileStory } from "@/components/home2/MobileStory";
 import { FriendsMap } from "@/components/home2/FriendsMap";
 import { FinalCTA, PartnersBand, PillNav } from "@/components/home2/Sections";
+import { FaqSection } from "@/components/home2/FaqSection";
 import { SlideCue } from "@/components/home2/SlideCue";
 import { appJsonLd, jsonLd } from "@/lib/seo";
 
@@ -34,6 +35,7 @@ export default async function HomePage() {
       <Story />
       <FriendsMap />
       <PartnersBand />
+      <FaqSection />
       <FinalCTA qr={qr} />
       {/* The arrow at the bottom, through the whole story: on to the next part. */}
       <SlideCue />

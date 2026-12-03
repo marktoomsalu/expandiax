@@ -127,7 +127,7 @@ export function FinalCTA({ qr }: { qr: string }) {
           </div>
           <FooterCol title="The app" links={[["iPhone", APP_STORE_URL], ["Android", PLAY_STORE_URL], ["Use it on the web", "/start"], ["Sign in", "/sign-in"]]} />
           <FooterCol title="Explore" links={[["Travellers and places", "/explore"], ["Friends map", "#friends-map"]]} />
-          <FooterCol title="ExpandiaX" links={[["For partners", "/partners"], ["Contact", `mailto:${company.supportEmail}`], ["Privacy", "/privacy"], ["Terms", "/terms"]]} />
+          <FooterCol title="ExpandiaX" links={[["For partners", "/partners"], ["FAQ", "/#faq"], ["Contact", `mailto:${company.supportEmail}`], ["Privacy", "/privacy"], ["Terms", "/terms"]]} />
         </div>
         <p className="mt-12 text-white/35">© {new Date().getFullYear()} ExpandiaX</p>
       </footer>
