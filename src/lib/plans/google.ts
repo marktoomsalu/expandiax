@@ -101,7 +101,8 @@ async function tokenRequest(params: Record<string, string>): Promise<Tokens> {
     body: new URLSearchParams({ client_id: process.env.GOOGLE_PORTABILITY_CLIENT_ID!, client_secret: process.env.GOOGLE_PORTABILITY_CLIENT_SECRET!, ...params }),
     cache: "no-store",
   });
-  if (!r.ok) throw new Error(`google_token_${r.status}`);
+  // Google's own reason (no secrets in it), for the logs.
+  if (!r.ok) throw new Error(`google_token_${r.status} ${(await r.text().catch(() => "")).slice(0, 300)}`);
   return (await r.json()) as Tokens;
 }
 
@@ -115,7 +116,7 @@ async function api<T>(accessToken: string, path: string, method: "GET" | "POST",
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
   });
-  if (!r.ok) throw new Error(`portability_${r.status}`);
+  if (!r.ok) throw new Error(`portability_${r.status} ${(await r.text().catch(() => "")).slice(0, 300)}`);
   return (await r.json().catch(() => ({}))) as T;
 }
 

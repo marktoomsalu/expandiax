@@ -27,13 +27,19 @@ type Status = { status: "pending" | "ready" | "failed" | null; places: number; c
  * or a Takeout file uploaded), their lists with the places in this
  * country, to tick and add; before that, the two ways to bring them in.
  */
-export function GoogleSheet({ planId, countryName, onClose, onAdded }: { planId: string; countryName: string; onClose: () => void; onAdded: () => void }) {
+const RESULT_NOTE: Record<string, string> = {
+  declined: "You didn't allow access on Google's screen, so nothing was brought in.",
+  failed: "Google didn't send your places that time. Try again, or upload a Google Takeout file.",
+  expired: "That took too long. Try connecting again.",
+};
+
+export function GoogleSheet({ planId, countryName, result, onClose, onAdded }: { planId: string; countryName: string; result?: string; onClose: () => void; onAdded: () => void }) {
   const [status, setStatus] = useState<Status | null>(null);
   const [lists, setLists] = useState<GoogleListOffer[] | null>(null);
   const [unchecked, setUnchecked] = useState(0);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(result ? (RESULT_NOTE[result] ?? null) : null);
   const [done, setDone] = useState<number | null>(null);
   const file = useRef<HTMLInputElement>(null);
 

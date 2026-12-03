@@ -26,7 +26,7 @@ function sourceLine(p: PlanPlace): string {
 }
 
 /** The trip's own list: tick off, remove, add by search or a Google Maps link, or bring Google Maps lists in. */
-export function PlanList({ planId, countryCode, countryName, places, openGoogle }: { planId: string; countryCode: string; countryName: string; places: PlanPlace[]; openGoogle?: boolean }) {
+export function PlanList({ planId, countryCode, countryName, places, openGoogle, googleResult }: { planId: string; countryCode: string; countryName: string; places: PlanPlace[]; openGoogle?: boolean; googleResult?: string }) {
   const router = useRouter();
   const [items, setItems] = useState(places);
   const [q, setQ] = useState("");
@@ -201,7 +201,7 @@ export function PlanList({ planId, countryCode, countryName, places, openGoogle 
         <ChevronRight size={16} className="text-muted" aria-hidden />
       </button>
 
-      {google && <GoogleSheet planId={planId} countryName={countryName} onClose={() => setGoogle(false)} onAdded={() => router.refresh()} />}
+      {google && <GoogleSheet planId={planId} countryName={countryName} result={googleResult} onClose={() => setGoogle(false)} onAdded={() => router.refresh()} />}
     </section>
   );
 }

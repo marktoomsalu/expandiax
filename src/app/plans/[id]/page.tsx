@@ -96,7 +96,7 @@ export default async function PlanPage({ params, searchParams }: { params: { id:
           ))}
         </div>
 
-        <PlanList planId={plan.id} countryCode={plan.country_code} countryName={name} places={places} openGoogle={searchParams.google === "started"} />
+        <PlanList planId={plan.id} countryCode={plan.country_code} countryName={name} places={places} openGoogle={!!searchParams.google} googleResult={searchParams.google} />
 
         {phase !== "over" && (
           <>

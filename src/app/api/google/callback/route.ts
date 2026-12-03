@@ -17,15 +17,23 @@ export async function GET(request: NextRequest) {
   };
   if (!state) return NextResponse.redirect(new URL("/plans?google=expired", request.nextUrl.origin));
   const code = q.get("code");
-  if (!code) return back(q.get("error") === "access_denied" ? "declined" : "failed");
+  if (!code) {
+    if (q.get("error") !== "access_denied") console.error("google callback: no code", q.get("error"));
+    return back(q.get("error") === "access_denied" ? "declined" : "failed");
+  }
   try {
     const tokens = await exchangeCode(request.nextUrl.origin, code);
-    if (!tokens.refresh_token) return back("failed");
+    if (!tokens.refresh_token) {
+      console.error("google callback: no refresh token");
+      return back("failed");
+    }
     const job = await startArchive(tokens.access_token, tokens.scope);
     const admin = createAdminClient();
     const { error } = await admin.from("google_imports").insert({ user_id: state.u, source: "portability", status: "pending", job_id: job, token_enc: sealToken(tokens.refresh_token) });
+    if (error) console.error("google callback: saving the import", error.message);
     return back(error ? "failed" : "started");
-  } catch {
+  } catch (e) {
+    console.error("google callback", e instanceof Error ? e.message : e);
     return back("failed");
   }
 }
