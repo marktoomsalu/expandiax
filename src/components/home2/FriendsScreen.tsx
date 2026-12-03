@@ -86,8 +86,10 @@ export function FriendsScreen({ on }: { on: boolean }) {
         <div className="mt-[2.4cqw] grid grid-cols-2 gap-[1.8cqw]">
           {who.slice(0, 6).map((f) => (
             <span key={f.name} className="flex items-center gap-[1.6cqw] rounded-full bg-white/[0.06] py-[1cqw] pl-[1cqw] text-[2.9cqw]">
-              <span className="flex h-[5.4cqw] w-[5.4cqw] items-center justify-center rounded-full font-serif text-[2.8cqw]" style={{ background: f.color }}>
+              <span className="relative flex h-[5.4cqw] w-[5.4cqw] items-center justify-center overflow-hidden rounded-full font-serif text-[2.8cqw]" style={{ background: f.color }}>
                 {f.name[0]}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={f.photo} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
               </span>
               {f.name}
             </span>

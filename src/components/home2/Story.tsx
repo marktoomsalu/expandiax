@@ -685,10 +685,13 @@ function Avatar({
   letter,
   bg,
   flag,
+  photo,
 }: {
   letter: string;
   bg: string;
   flag?: string;
+  /** A portrait (the demo's AI-made faces); the initial shows until it loads. */
+  photo?: string;
 }) {
   return (
     <span
@@ -696,6 +699,10 @@ function Avatar({
       style={{ background: bg }}
     >
       {letter}
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photo} alt="" loading="lazy" className="absolute inset-0 h-full w-full rounded-full object-cover" />
+      )}
       {flag && (
         <span className="absolute -bottom-1 -right-1 text-[0.8rem] md:text-sm">
           {flag}
@@ -759,7 +766,7 @@ function Extras({ active }: { active: number }) {
         <div className={cn(card, "flex items-center gap-2 p-2 pr-3 md:p-2.5 md:pr-4")}>
           <div className="flex -space-x-2.5">
             {FRIENDS.slice(0, 3).map((f) => (
-              <Avatar key={f.name} letter={f.name[0]} bg={f.color} />
+              <Avatar key={f.name} letter={f.name[0]} bg={f.color} photo={f.photo} />
             ))}
           </div>
           <p className="text-[0.62rem] font-semibold leading-tight md:text-sm">
@@ -782,7 +789,7 @@ function Extras({ active }: { active: number }) {
         delay={80}
       >
         <div className={cn(card, "flex items-center gap-2.5 p-2.5 md:p-3")}>
-          <Avatar letter="A" bg="#FA51A2" flag="🇪🇪" />
+          <Avatar letter="A" bg="#FA51A2" flag="🇪🇪" photo="/site/people/anna.jpg" />
           <p className="min-w-0 text-[0.62rem] leading-tight md:text-sm">
             <span className="font-semibold">Anna</span> was at the same concert
             <span className="mt-1 block w-fit rounded-full bg-[#2b0b2e] px-2 py-0.5 text-[0.55rem] font-semibold text-white md:text-[0.65rem]">

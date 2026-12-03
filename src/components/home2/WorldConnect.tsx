@@ -22,10 +22,14 @@ const fade = "transition-[opacity,transform] duration-700 ease-out";
 // A night sky: a few dozen tiny stars, drawn once.
 const STARS = Array.from({ length: 34 }, (_, i) => `radial-gradient(1px 1px at ${(i * 37) % 100}% ${(i * 61 + 13) % 100}%, rgba(255,255,255,${0.35 + ((i * 7) % 5) / 10}) 50%, transparent 51%)`).join(",");
 
-function Ring({ letter, from, to }: { letter: string; from: string; to: string }) {
+function Ring({ letter, from, to, photo }: { letter: string; from: string; to: string; photo?: string }) {
   return (
-    <span className="relative flex h-16 w-16 items-center justify-center rounded-full font-serif text-2xl text-white" style={{ background: `linear-gradient(#1b0a20,#1b0a20) padding-box, linear-gradient(135deg, ${from}, ${to}) border-box`, border: "3px solid transparent", boxShadow: `0 0 22px ${to}66` }}>
+    <span className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full font-serif text-2xl text-white" style={{ background: `linear-gradient(#1b0a20,#1b0a20) padding-box, linear-gradient(135deg, ${from}, ${to}) border-box`, border: "3px solid transparent", boxShadow: `0 0 22px ${to}66` }}>
       {letter}
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photo} alt="" loading="lazy" className="absolute inset-0 h-full w-full rounded-full object-cover" />
+      )}
     </span>
   );
 }
@@ -94,7 +98,7 @@ export function WorldConnect({ on, className }: { on: boolean; className?: strin
         />
         {phase === 1 && <span className={cn(s.pulse, "absolute left-1/2 top-1/2 -ml-5 -mt-5 h-10 w-10 rounded-full border-2 border-[#f5b32b]")} />}
         <div className="transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)]" style={{ transform: `translateX(${met ? -6 : 30}px)` }}>
-          <Ring letter={MIA.name[0]} from="#FA51A2" to={THEM} />
+          <Ring letter={MIA.name[0]} from="#FA51A2" to={THEM} photo={MIA.photo} />
         </div>
       </div>
       <p className="mt-3 font-serif text-xl">You &amp; {MIA.name}</p>
