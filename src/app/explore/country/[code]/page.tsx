@@ -6,6 +6,7 @@ import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { countryByCode } from "@/lib/countries";
 import { flagGradientColors } from "@/lib/flagColors";
 import { nearbyConfigured, nearbyEvents } from "@/lib/concerts";
+import { plansOn } from "@/lib/plans/release";
 import { nearbyCards } from "@/lib/nearbyCards";
 import { sourcesCredit } from "@/lib/eventSources";
 import { slugify, trendingLive, type LiveRow } from "@/lib/explore";
@@ -38,7 +39,7 @@ async function UpcomingHere({ code, name }: { code: string; name: string }) {
         <Sparkles size={20} className="text-accent" aria-hidden /> Coming up in {name}
       </h2>
       <div className="mt-4">
-        <EventCarousel cards={nearbyCards(events, [])} filter label={`Events in ${name}`} />
+        <EventCarousel cards={nearbyCards(events, [], await plansOn())} filter label={`Events in ${name}`} />
       </div>
       <p className="mt-2 text-[11px] text-muted">{sourcesCredit(events.map((e) => e.source))}</p>
     </section>

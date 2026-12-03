@@ -158,7 +158,7 @@ export function upcomingFromBandsintown(e: BandsintownEvent): UpcomingShow | nul
 }
 
 type TicketmasterImage = { ratio?: string; url: string; width?: number; fallback?: boolean };
-type TicketmasterEvent = {
+export type TicketmasterEvent = {
   id: string;
   name?: string;
   url?: string;

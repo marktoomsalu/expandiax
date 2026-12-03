@@ -24,6 +24,7 @@ import { signMedia } from "@/lib/signedMedia";
 import { loadDreamPlaces } from "@/lib/dreams";
 import { DreamPlaces } from "@/components/dreams/DreamPlaces";
 import { JourneyCard } from "@/components/journey/JourneyCard";
+import { NextTripCard } from "@/components/plans/NextTripCard";
 
 export const metadata = { title: "My World" };
 
@@ -134,6 +135,11 @@ export default async function MyWorldPage() {
 
       {/* Started without their photos? The way back to finding their world in them (iPhone app only). */}
       <PhotoDiscoveryNudge />
+
+      {/* Before you go (app 1.4): the next trip being planned. */}
+      <Suspense fallback={null}>
+        <NextTripCard userId={user.id} />
+      </Suspense>
 
       {/* Like Events: each country waiting for photos, straight into adding them. */}
       <PhotoReminder

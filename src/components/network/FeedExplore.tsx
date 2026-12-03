@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Compass, MapPin, Plane, Sparkles, Ticket, Users } from "lucide-react";
 import { loadExplore } from "@/lib/exploreData";
+import { upcomingHref } from "@/lib/plans/core";
 import type { Here } from "@/lib/location";
 import { createClient } from "@/lib/supabase/server";
 import { countryByCode } from "@/lib/countries";
@@ -130,7 +131,7 @@ export function PersonCardWide({ p, wide = false }: { p: PersonCard; wide?: bool
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
 /** "Coldplay · Milan — 4 friends interested": an upcoming event, with its date and a ♥. */
-export function EventCardSmall({ e, wide = false }: { e: NetworkEventCard; wide?: boolean }) {
+export function EventCardSmall({ e, wide = false, pages = false }: { e: NetworkEventCard; wide?: boolean; pages?: boolean }) {
   const n = e.friendIds.length;
   const where = [e.venue, e.city].filter(Boolean).join(", ");
   const card = (
@@ -163,7 +164,11 @@ export function EventCardSmall({ e, wide = false }: { e: NetworkEventCard; wide?
   );
   return (
     <li className={`relative overflow-hidden rounded-2xl border border-line bg-surface shadow-sm ${wide ? "" : "w-44 shrink-0 snap-start sm:w-48"}`}>
-      {e.url ? (
+      {pages ? (
+        <Link href={upcomingHref({ key: e.key, name: e.name, date: e.date, venue: e.venue, city: e.city, countryCode: e.countryCode, category: e.category, url: e.url, image: e.image })} className="group block">
+          {card}
+        </Link>
+      ) : e.url ? (
         <a href={e.url} target="_blank" rel="noopener noreferrer" className="group block">
           {card}
         </a>

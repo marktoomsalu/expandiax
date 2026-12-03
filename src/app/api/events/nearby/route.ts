@@ -3,6 +3,7 @@ import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { artistsSeenLive, nearbyConfigured, nearbyEvents } from "@/lib/concerts";
 import { nearbyCards } from "@/lib/nearbyCards";
 import { countryByCode } from "@/lib/countries";
+import { plansOn } from "@/lib/plans/release";
 
 export const dynamic = "force-dynamic";
 
@@ -22,5 +23,5 @@ export async function GET(request: NextRequest) {
     nearbyEvents({ lat, lng, countryCode: countryByCode(request.nextUrl.searchParams.get("cc"))?.code ?? null, city: request.nextUrl.searchParams.get("city")?.slice(0, 80) || null }).catch(() => []),
     supabase.from("events").select("event_type, title, spotify_artist_name, event_date").eq("user_id", user.id).eq("event_type", "concert"),
   ]);
-  return NextResponse.json({ cards: nearbyCards(events, artistsSeenLive(own ?? [], 50)) });
+  return NextResponse.json({ cards: nearbyCards(events, artistsSeenLive(own ?? [], 50), await plansOn()) });
 }

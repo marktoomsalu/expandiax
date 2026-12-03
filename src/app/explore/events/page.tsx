@@ -10,6 +10,7 @@ import { ExploreCity } from "@/components/ExploreCity";
 import { ExploreListShell } from "@/components/network/ExploreCards";
 import { EventCardSmall, cityQuery } from "@/components/network/FeedExplore";
 import { cn } from "@/lib/utils";
+import { plansOn } from "@/lib/plans/release";
 import { whenOptions } from "@/lib/whenRange";
 import { CalendarDays } from "lucide-react";
 
@@ -31,6 +32,7 @@ export default async function ExploreEventsPage({ searchParams }: { searchParams
   const kinds = (Object.keys(NEARBY_CATEGORY_LABEL) as NearbyCategory[]).filter((k) => events.some((e) => e.category === k));
   const kind = kinds.find((k) => k === searchParams?.kind) ?? null;
   const shown = kind ? events.filter((e) => e.category === kind) : events;
+  const pages = await plansOn();
   const city = cityQuery(here);
   // City, kind and when travel together, so changing one keeps the others.
   const href = (k: NearbyCategory | null, w: string | null = when?.key ?? null) => {
@@ -86,7 +88,7 @@ export default async function ExploreEventsPage({ searchParams }: { searchParams
         <>
           <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {shown.map((e) => (
-              <EventCardSmall key={e.key} e={e} wide />
+              <EventCardSmall key={e.key} e={e} wide pages={pages} />
             ))}
           </ul>
           {shown.some((e) => e.source) && <p className="mt-3 text-[11px] text-muted">{sourcesCredit(shown.map((e) => e.source))}</p>}

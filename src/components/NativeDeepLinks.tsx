@@ -31,6 +31,15 @@ export function NativeDeepLinks() {
         return;
       }
 
+      // Back from a page opened in the browser sheet (Google Maps places:
+      // /api/google/callback): close the sheet and open that page here.
+      if (url.startsWith(`${NATIVE_APP_SCHEME}://open`)) {
+        const path = new URL(url).searchParams.get("path") ?? "/";
+        await Browser.close().catch(() => {});
+        window.location.href = path.startsWith("/") && !path.startsWith("//") ? path : "/";
+        return;
+      }
+
       // Universal Links (email confirm/reset, shared links, etc.) — these
       // are ordinary https URLs already pointing at expandiax.com, so just
       // navigate the existing WebView there.

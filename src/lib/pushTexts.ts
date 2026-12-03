@@ -29,6 +29,8 @@ export const DEFAULT_TEXTS: Record<string, { title: string; body: string }> = {
   reminder_anniversary: { title: "{ago} today", body: "{title} {flag}. Take a moment to look back." },
   reminder_photos: { title: "Your {title} memories", body: "No photos from {title} yet. Add a few so it's never forgotten." },
   reminder_memory: { title: "One to remember", body: "{title} {flag}, {ago}. Take a look back ✨" },
+  plan_welcome: { title: "Welcome home from {place} {flag}", body: "Your photos from the trip are waiting. Add your favourites while it's fresh." },
+  event_after: { title: "{title} was yesterday", body: "Add your photos and videos so you never forget it." },
 };
 
 /** The notification several of the same kind collect into. */

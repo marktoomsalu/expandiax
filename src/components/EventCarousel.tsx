@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { EventSource } from "@/lib/eventSources";
 import Image from "next/image";
+import Link from "next/link";
 import { Drama, Music, Presentation, Sparkles, Tent, Trophy, type LucideIcon } from "lucide-react";
 import { countryByCode } from "@/lib/countries";
 import { flagGradientColors } from "@/lib/flagColors";
@@ -25,6 +26,8 @@ export type CarouselCard = {
   priceFrom?: { amount: number; currency: string } | null;
   moreDates?: number;
   badge?: string | null; // e.g. "You've seen them live"
+  /** Its own page here (Before you go, app 1.4): who's going, talk, good to know. */
+  page?: string | null;
   source?: EventSource;
 };
 
@@ -84,12 +87,18 @@ function Card({ card }: { card: CarouselCard }) {
         </p>
         <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs">
           <span className="font-medium">{priceLabel}</span>
-          {card.url && <span className="font-semibold text-accent">Tickets →</span>}
+          {card.page ? <span className="font-semibold text-accent">Who&rsquo;s going →</span> : card.url && <span className="font-semibold text-accent">Tickets →</span>}
         </div>
       </div>
     </>
   );
   const cls = "group flex h-full w-64 shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm transition-shadow hover:shadow-md";
+  if (card.page)
+    return (
+      <Link href={card.page} className={cls}>
+        {inner}
+      </Link>
+    );
   return card.url ? (
     <ExternalLink href={card.url} className={cls}>
       {inner}

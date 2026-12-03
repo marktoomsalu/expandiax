@@ -1,5 +1,6 @@
 import { CalendarClock, Ticket } from "lucide-react";
 import { countryByCode } from "@/lib/countries";
+import { plansOn } from "@/lib/plans/release";
 import {
   nearbyConfigured,
   nearbyEvents,
@@ -123,5 +124,5 @@ export async function ArtistsOnTour({ artists, homeCountry }: { artists: SeenArt
 export async function NearbyEventsRow({ where, place, seenArtists }: { where: NearbyWhere | null; place: string | null; seenArtists: SeenArtist[] }) {
   if (!nearbyConfigured()) return null;
   const events = where ? await nearbyEvents(where).catch(() => []) : [];
-  return <NearbyEvents initialCards={nearbyCards(events, seenArtists)} initialPlace={where ? place : null} />;
+  return <NearbyEvents initialCards={nearbyCards(events, seenArtists, await plansOn())} initialPlace={where ? place : null} />;
 }
