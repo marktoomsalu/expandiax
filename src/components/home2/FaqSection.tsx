@@ -34,34 +34,35 @@ export const HOME_FAQS: Faq[] = [
   },
 ];
 
-/** Questions and answers, each opening in place; also given to search engines as FAQ data. */
+/** Questions and answers: one long row each, the answer opening under it on a tap. Also given to search engines as FAQ data. */
 export function FaqSection() {
   return (
     <section id="faq" className="scroll-mt-16 bg-[#fbf5f0] px-4 pb-20 text-[#2b0b2e] md:pb-28" aria-labelledby="faq-h">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqJsonLd(HOME_FAQS))} />
-      <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-        <div>
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-[#FA51A2]">Questions</p>
-          <h2 id="faq-h" className="mt-3 font-serif text-[2.1rem] leading-[1.06] md:text-[2.6rem]">
-            Good to know
-            <br />
-            <span className="italic text-[#FA51A2]">before you start.</span>
+      <div className="mx-auto max-w-4xl">
+        <div className="text-center">
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-[#FA51A2]">Good to know</p>
+          <h2 id="faq-h" className="mt-3 font-serif text-[2.1rem] leading-[1.06] md:text-[2.8rem]">
+            Frequently asked <span className="italic text-[#FA51A2]">questions</span>
           </h2>
         </div>
-        <ul className="divide-y divide-[#2b0b2e]/10 border-y border-[#2b0b2e]/10">
-          {HOME_FAQS.map((f, i) => (
+        <ul className="mt-9 space-y-3 md:mt-12">
+          {HOME_FAQS.map((f) => (
             <li key={f.q}>
-              <details className="group" open={i === 0}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-serif text-lg leading-snug md:text-xl [&::-webkit-details-marker]:hidden">
-                  {f.q}
-                  <Plus size={18} className="shrink-0 text-[#FA51A2] transition-transform duration-300 group-open:rotate-45" aria-hidden />
+              <details className="group rounded-[22px] bg-white shadow-[0_1px_0_rgba(43,11,46,0.04)] ring-1 ring-[#2b0b2e]/[0.07] transition-shadow duration-300 open:shadow-[0_18px_40px_-22px_rgba(250,81,162,0.45)] open:ring-[#FA51A2]/35">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-5 px-5 py-4 md:px-8 md:py-6 [&::-webkit-details-marker]:hidden">
+                  <span className="text-[1.02rem] font-medium leading-snug md:text-[1.25rem]">{f.q}</span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FA51A2]/10 text-[#FA51A2] transition duration-300 group-open:rotate-45 group-open:bg-gradient-to-br group-open:from-[#FA51A2] group-open:to-[#FB7822] group-open:text-white md:h-10 md:w-10">
+                    <Plus size={18} aria-hidden />
+                  </span>
                 </summary>
-                <p className="-mt-1 pb-5 pr-8 leading-relaxed text-[#2b0b2e]/70">{f.a}</p>
+                <p className="faq-a max-w-3xl px-5 pb-5 leading-relaxed text-[#2b0b2e]/70 md:px-8 md:pb-7 md:text-[1.05rem]">{f.a}</p>
               </details>
             </li>
           ))}
         </ul>
       </div>
+      <style>{`details[open] .faq-a{animation:faqIn .35s ease-out}@keyframes faqIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}`}</style>
     </section>
   );
 }
