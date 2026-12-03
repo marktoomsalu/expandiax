@@ -40,10 +40,12 @@ const TRENDING = [
   { name: "Summer Tide", emoji: "🎪", bg: "linear-gradient(160deg,#FB7822,#f5b32b)" },
 ];
 
-export function ExploreBand() {
+/** The six cards; with `bare`, only the cards (the Explore page brings its own heading). */
+export function ExploreBand({ bare = false }: { bare?: boolean }) {
   return (
-    <section id="explore" className="scroll-mt-16 bg-[#361739] px-4 py-16 text-white md:py-20" aria-labelledby="ex-h">
+    <section id="explore" className={bare ? "px-4 text-white" : "scroll-mt-16 bg-[#361739] px-4 py-16 text-white md:py-20"} aria-labelledby={bare ? undefined : "ex-h"} aria-label={bare ? "What's inside Explore" : undefined}>
       <div className="mx-auto max-w-6xl">
+        {!bare && (
         <div className="grid gap-x-12 md:grid-cols-[auto_1fr] md:items-end">
           <div>
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-[#ffd1e8]/75">Explore</p>
@@ -57,6 +59,7 @@ export function ExploreBand() {
             Find the people who were in the same crowd, whose travels overlap yours, and what&rsquo;s happening near you.
           </p>
         </div>
+        )}
 
         <ul className="no-scrollbar -mx-4 mt-8 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
           <Card icon={Users} title="Your travel twin" body="The member whose map and memories overlap yours the most, and why.">

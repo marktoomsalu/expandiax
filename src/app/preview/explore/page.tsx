@@ -1,21 +1,17 @@
 import type { Metadata } from "next";
 import QRCode from "qrcode";
-import { FriendsMap } from "@/components/home2/FriendsMap";
-import { ExploreBand } from "@/components/home2/ExploreBand";
-import { FinalCTA, PartnersBand, PillNav } from "@/components/home2/Sections";
+import { createClient } from "@/lib/supabase/server";
+import { loadExplore } from "@/lib/exploreData";
+import { ExplorePage } from "@/components/home2/ExplorePage";
 
-export const metadata: Metadata = { title: "Explore on the homepage (preview)", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Explore (preview)", robots: { index: false, follow: false } };
+export const dynamic = "force-dynamic";
 
-// Preview: the end of the homepage with Explore after the friends map.
+// Preview: the Explore page for signed-out visitors, in the homepage's look.
 export default async function ExplorePreview() {
-  const qr = await QRCode.toString("https://expandiax.com/get", { type: "svg", margin: 0, color: { dark: "#2b0b2e", light: "#ffffff" } });
-  return (
-    <div className="bg-[#361739] pt-20">
-      <PillNav />
-      <FriendsMap />
-      <ExploreBand />
-      <PartnersBand />
-      <FinalCTA qr={qr} />
-    </div>
-  );
+  const [qr, data] = await Promise.all([
+    QRCode.toString("https://expandiax.com/get", { type: "svg", margin: 0, color: { dark: "#2b0b2e", light: "#ffffff" } }),
+    loadExplore(createClient(), null, null),
+  ]);
+  return <ExplorePage trending={data.trending} places={data.places} qr={qr} />;
 }
