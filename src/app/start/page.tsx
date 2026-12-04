@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ColdOpenStep } from "@/components/start/ColdOpenStep";
+import { ColdOpen } from "@/components/start/ColdOpen";
 import { ForkStep } from "@/components/start/ForkStep";
 import { HomeCountryStep } from "@/components/start/HomeCountryStep";
 import { CountryGridStep } from "@/components/start/CountryGridStep";
@@ -109,7 +109,7 @@ export default function StartPage() {
     switch (step) {
       case "cold-open":
         screen = (
-          <ColdOpenStep
+          <ColdOpen
             leaving={leaving}
             // The wall's photos load while the globe turns, so they're there when it arrives.
             onGlobeReady={() => {
