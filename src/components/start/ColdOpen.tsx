@@ -7,14 +7,14 @@ import { isNativePlatform } from "@/lib/capacitor";
 import { compareVersions } from "@/lib/appVersion";
 import { holdSplash } from "@/lib/splash";
 import { ColdOpenStep } from "./ColdOpenStep";
-import { Constellation } from "./Constellation";
+import { TraceX } from "./TraceX";
 
-// The constellation comes with app 1.3. Until 1.3 is on the App Store,
+// Tracing the X comes with app 1.3. Until 1.3 is on the App Store,
 // older apps and the website keep the globe (the website is never ahead
 // of the iPhone release); TestFlight 1.3 builds get it straight away.
 const CONSTELLATION_VERSION = "1.3";
 
-function useConstellation(): boolean | null {
+function useTraceX(): boolean | null {
   const [on, setOn] = useState<boolean | null>(null);
   useEffect(() => {
     let done = false;
@@ -45,9 +45,9 @@ async function storeHasIt(): Promise<boolean> {
   }
 }
 
-/** The first screen: the constellation you draw (1.3), or the turning globe before it. */
+/** The first screen: tracing the X (1.3), or the turning globe before it. */
 export function ColdOpen({ onStart, leaving, onGlobeReady }: { onStart: () => void; leaving: boolean; onGlobeReady?: () => void }) {
-  const on = useConstellation();
+  const on = useTraceX();
   // The launch screen stays until we know which first screen it is.
   const [release] = useState(() => (typeof window === "undefined" ? () => {} : holdSplash()));
   useEffect(() => {
@@ -62,7 +62,7 @@ export function ColdOpen({ onStart, leaving, onGlobeReady }: { onStart: () => vo
   if (!on) return <ColdOpenStep onStart={onStart} leaving={leaving} onGlobeReady={onGlobeReady} />;
   return (
     <motion.div className="fixed inset-0" animate={{ opacity: leaving ? 0 : 1, scale: leaving ? 1.04 : 1 }} transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}>
-      <Constellation onStart={onStart} />
+      <TraceX onStart={onStart} />
     </motion.div>
   );
 }
