@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { loadLand, type Land } from "./world";
 
 // An example circle of friends, and where each has been. `photo`: an
-// AI-made portrait for the demo (public/site/people), not a real person.
+// AI-made travel photos for the demo (public/site/people), not real people: some portraits, some seen from afar.
 export const FRIENDS = [
   { name: "Mia", color: "#FA51A2", from: "🇪🇪", photo: "/site/people/mia.jpg", codes: ["JP", "KR", "TH", "VN", "ID", "AU", "US", "FR", "IT", "ES", "PT"] },
   { name: "Leo", color: "#4a1450", from: "🇫🇮", photo: "/site/people/leo.jpg", codes: ["PE", "MX", "AR", "CL", "BR", "US", "CA", "JP", "IS"] },
