@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Bell, Compass, Globe2, Plane, Plus, Rss, Sparkles, Ticket, UserRound } from "lucide-react";
+import { Bell, Compass, Globe2, Plus, Rss, Sparkles, Ticket, UserRound } from "lucide-react";
 import { canScanPhotos } from "@/lib/photoScan";
 import { fromPhotosSeen } from "@/lib/memoryFinder";
 import { ThemeToggle } from "./ThemeToggle";
@@ -25,7 +25,7 @@ function Wordmark({ linked }: { linked: boolean }) {
   );
 }
 
-export function SiteNav({ user, unreadNotifications = 0, plans = false }: { user: NavUser; unreadNotifications?: number; plans?: boolean }) {
+export function SiteNav({ user, unreadNotifications = 0 }: { user: NavUser; unreadNotifications?: number }) {
   const path = usePathname();
   // Opening Notifications reads them all: the count goes at once (and comes
   // back only with a newer count from the server).
@@ -216,14 +216,7 @@ export function SiteNav({ user, unreadNotifications = 0, plans = false }: { user
                     >
                       <Ticket size={16} className="text-accent" /> Add an event
                     </Link>
-                    {plans && (
-                      <>
-                        <div className="h-px bg-line" aria-hidden />
-                        <Link href="/plans/new" role="menuitem" onClick={() => setAddOpen(false)} className="flex items-center gap-2.5 px-4 py-3 text-sm hover:bg-raised">
-                          <Plane size={16} className="text-accent" /> Plan a trip or event
-                        </Link>
-                      </>
-                    )}
+
                     {fromPhotos && (
                       <>
                         <div className="h-px bg-line" aria-hidden />

@@ -7,6 +7,7 @@ import { countryByCode } from "@/lib/countries";
 import { flagGradientColors } from "@/lib/flagColors";
 import { nearbyConfigured, nearbyEvents } from "@/lib/concerts";
 import { plansOn } from "@/lib/plans/release";
+import { GoingToCountry } from "@/components/going/GoingToCountry";
 import { nearbyCards } from "@/lib/nearbyCards";
 import { sourcesCredit } from "@/lib/eventSources";
 import { slugify, trendingLive, type LiveRow } from "@/lib/explore";
@@ -66,6 +67,12 @@ export default async function CountryHubPage({ params }: { params: { code: strin
     viewer ? supabase.from("visited_countries").select("id").eq("user_id", viewer.id).eq("country_code", country.code).maybeSingle() : Promise.resolve({ data: null }),
   ]);
 
+  // "I'm going" (app 1.3): your trip here that isn't over yet, if any.
+  const goingOn = !!viewer && (await plansOn());
+  const goingTrip = goingOn
+    ? (((await supabase.from("trip_plans").select("id, start_date, end_date").eq("user_id", viewer!.id).eq("kind", "trip").eq("country_code", country.code).gte("end_date", new Date().toISOString().slice(0, 10)).order("start_date").limit(1).maybeSingle()).data as { id: string; start_date: string; end_date: string } | null) ?? null)
+    : null;
+
   // Everyone who's been (a number only) — never fewer than the people you can see.
   const total = Math.max(counts.total, travellers.length + (mine ? 1 : 0));
   const network = travellers.filter((t) => t.following).length;
@@ -111,6 +118,8 @@ export default async function CountryHubPage({ params }: { params: { code: strin
           {viewer && (
             <div className="flex flex-wrap items-center gap-2">
               {!mine && <DreamButton target={{ kind: "place", countryCode: country.code }} label={country.name} initial={dreaming} />}
+              {/* App 1.3: going there soon (a trip with dates, on My World under Coming up). */}
+              {goingOn && <GoingToCountry code={country.code} name={country.name} trip={goingTrip} />}
               {mine ? (
               <Link href={`/my-world/${country.code.toLowerCase()}`} className="btn-ghost !py-2 text-sm">
                 <Check size={15} /> On your map

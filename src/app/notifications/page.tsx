@@ -3,7 +3,7 @@ import { TurnOnNotifications } from "@/components/TurnOnNotifications";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { Clock, Heart, HelpCircle, MessageCircle, MessagesSquare, PartyPopper, Plane, UserCheck, UserPlus, Users } from "lucide-react";
+import { Clock, Heart, HelpCircle, MessageCircle, MessagesSquare, PartyPopper, UserCheck, UserPlus, Users } from "lucide-react";
 import { AddRequesterButton, CollabInviteActions } from "@/components/CollabInviteActions";
 import { MomentInviteCard } from "@/components/MomentInviteCard";
 import { findOwnMatch } from "@/lib/companions";
@@ -30,9 +30,6 @@ const ICONS = {
   collab_invite: Users,
   collab_accepted: Users,
   collab_request: Users,
-  plan_invite: Plane,
-  plan_join_request: Plane,
-  plan_joined: Plane,
 };
 
 export default async function NotificationsPage() {
@@ -129,8 +126,6 @@ export default async function NotificationsPage() {
   }
 
   function target(n: NotificationWithActor): { label: string; href: string } | null {
-    // A plan: its name was written into the notification (it's private, so not looked up here).
-    if (n.target_kind === "plan" && n.target_id) return { label: n.comment_body || "a plan", href: `/plans/${n.target_id}` };
     if (n.target_kind === "country" && n.target_id) {
       const c = countryById.get(n.target_id);
       if (!c) return null;
@@ -229,9 +224,6 @@ export default async function NotificationsPage() {
                   accepted, and is now on {t ? <Link href={t.href} className="font-medium text-ink hover:text-accent">{t.label}</Link> : n.target_kind === "trip" ? "your trip" : "your event"}
                 </>
               );
-            } else if (n.kind === "plan_invite" || n.kind === "plan_join_request" || n.kind === "plan_joined") {
-              const plan = t ? <Link href={t.href} className="font-medium text-ink hover:text-accent">{t.label}</Link> : "a plan";
-              text = n.kind === "plan_invite" ? <>invited you to plan {plan} together</> : n.kind === "plan_join_request" ? <>asks to plan {plan} with you</> : <>is planning {plan} with you now</>;
             } else if (n.kind === "invite_joined") {
               text = <>joined ExpandiaX with your invite 🎉 You now follow each other.</>;
             } else if (n.kind === "question" || n.kind === "answer") {

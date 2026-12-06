@@ -19,13 +19,13 @@ type NotificationRow = {
   user_id: string;
   actor_id: string;
   kind: PushKind;
-  target_kind: "country" | "event" | "question" | "conversation" | "trip" | "plan" | null;
+  target_kind: "country" | "event" | "question" | "conversation" | "trip" | null;
   target_id: string | null;
   comment_body: string | null;
 };
 
 type PushKind = NotificationKind | "message" | "postcard";
-const PUSHED: PushKind[] = ["message", "postcard", "like", "comment", "follow", "follow_request", "follow_accepted", "question", "answer", "invite_joined", "collab_invite", "collab_accepted", "collab_request", "plan_invite", "plan_join_request", "plan_joined"];
+const PUSHED: PushKind[] = ["message", "postcard", "like", "comment", "follow", "follow_request", "follow_accepted", "question", "answer", "invite_joined", "collab_invite", "collab_accepted", "collab_request"];
 
 // Which Settings switch each kind of notification answers to.
 const CATEGORY: Record<PushKind, "push_followers" | "push_messages" | "push_activity"> = {
@@ -40,9 +40,6 @@ const CATEGORY: Record<PushKind, "push_followers" | "push_messages" | "push_acti
   collab_invite: "push_activity",
   collab_accepted: "push_activity",
   collab_request: "push_activity",
-  plan_invite: "push_activity",
-  plan_join_request: "push_activity",
-  plan_joined: "push_activity",
   question: "push_messages",
   answer: "push_messages",
 };
@@ -99,8 +96,6 @@ export async function POST(request: NextRequest) {
   const me = ownerRow?.username;
   const link = (() => {
     if (isChat && record.target_id) return `/feed?chat=${record.target_id}`;
-    // A plan: open it (an invitation shows Join there; a request shows Add).
-    if (record.target_kind === "plan" && record.target_id) return `/plans/${record.target_id}`;
     const onComments = kind === "comment" ? "#comments" : "";
     if (record.target_kind === "country" && country && me) return `/u/${me}/countries/${country.country_code.toLowerCase()}`;
     // Asked to be added: Notifications, where Add is.

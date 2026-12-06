@@ -16,7 +16,6 @@ import { NativeSplash } from "@/components/NativeSplash";
 import { NativeKeyboard } from "@/components/NativeKeyboard";
 import { NativeFirstRunRedirect } from "@/components/NativeFirstRunRedirect";
 import { PushRegistration } from "@/components/PushRegistration";
-import { plansOn } from "@/lib/plans/release";
 import { AppVersionCookie } from "@/components/AppVersionCookie";
 import { SignedOutPushUnlink } from "@/components/SignedOutPushUnlink";
 import { PushPresence } from "@/components/PushPresence";
@@ -78,7 +77,6 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let navUser: { id: string; username: string; joinedAt: string } | null = null;
   let unreadNotifications = 0;
-  let plans = false;
   try {
     const supabase = createClient();
     const user = await getAuthUser();
@@ -91,7 +89,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       ]);
       if (profile) navUser = { id: user.id, username: profile.username, joinedAt: profile.created_at };
       unreadNotifications = count ?? 0;
-      plans = await plansOn();
     }
   } catch {
     // Supabase not configured yet — render the logged-out shell.
@@ -132,7 +129,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <UsageTracker />
             </Suspense>
           )}
-          <SiteNav user={navUser} unreadNotifications={unreadNotifications} plans={plans} />
+          <SiteNav user={navUser} unreadNotifications={unreadNotifications} />
           <SiteChrome>{children}</SiteChrome>
         </ThemeProvider>
         <Analytics />

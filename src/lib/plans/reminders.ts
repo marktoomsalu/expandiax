@@ -4,13 +4,13 @@ import { countryByCode } from "@/lib/countries";
 import { PRIORITY } from "@/lib/pushPolicy";
 import { logPush, sendToDevices, textsFor, type Device } from "@/lib/pushDelivery";
 import { fillTemplate } from "@/lib/pushTexts";
-import { afterEventDue, planName, todayIn, welcomeDue, type TripPlan } from "./core";
+import { afterEventDue, todayIn, welcomeDue } from "./core";
 
-// Before you go's two reminders, each sent once, in the person's morning,
-// to those who allow reminders:
-//  - "Welcome home from Greece": the day after a planned trip ends, so its
-//    photos are added while it's fresh (opens the plan, which turns into
-//    the trip).
+// Two reminders, each sent once, in the person's morning, to those who
+// allow reminders:
+//  - "Welcome home from Greece": the day after a trip they said they were
+//    going on ends, so its photos are added while it's fresh (opens My
+//    World, where it turns into the trip).
 //  - "Velvet Coast was yesterday": the day after an event they said they
 //    were going to (opens its page, with "add it to your events").
 
@@ -21,7 +21,7 @@ export async function sendBeforeYouGo(admin: SupabaseClient, now = new Date()): 
   const [plansRes, goingRes] = await Promise.all([
     admin
       .from("trip_plans")
-      .select("id, user_id, kind, title, stops, places, event_key, country_code, end_date, welcome_sent_at, became_visit_id")
+      .select("id, user_id, kind, country_code, end_date, welcome_sent_at, became_visit_id")
       .is("welcome_sent_at", null)
       .is("became_visit_id", null)
       .gte("end_date", iso(now.getTime() - 6 * DAY))
@@ -75,57 +75,18 @@ export async function sendBeforeYouGo(admin: SupabaseClient, now = new Date()): 
       await admin.from("trip_plans").update({ welcome_sent_at: now.toISOString() }).eq("id", p.id);
       continue;
     }
-    // A listed event's plan: "going" already brings its own reminder.
-    if (p.kind === "event" && p.event_key) {
+    // Only trips ("I'm going" on a country); events have their own reminder.
+    if (p.kind !== "trip" || !p.country_code) {
       await admin.from("trip_plans").update({ welcome_sent_at: now.toISOString() }).eq("id", p.id);
       continue;
     }
     if (!welcomeDue(plan, tz, now)) continue;
     const c = countryByCode(p.country_code as string);
-    const sentNow =
-      p.kind === "event"
-        ? await send(userId, "event_after", { title: (p.title as string) || "Your event" }, `/plans/${p.id}`, `plan:${p.id}`)
-        : await send(userId, "plan_welcome", { place: planName(p as unknown as TripPlan, (code) => countryByCode(code)?.name, p.country_code as string | null), flag: c?.flag ?? "" }, `/plans/${p.id}`, `plan:${p.id}`);
+    // Opens My World, where the trip waits to be added with its photos.
+    const sentNow = await send(userId, "plan_welcome", { place: c?.name ?? "your trip", flag: c?.flag ?? "" }, "/my-world", `plan:${p.id}`);
     if (sentNow) {
       await admin.from("trip_plans").update({ welcome_sent_at: now.toISOString() }).eq("id", p.id);
     }
-  }
-
-  // Friends who planned a trip together: their own "welcome home" (the trip in their own world).
-  const { data: friendsOn } = await admin
-    .from("plan_members")
-    .select("plan_id, user_id, trip_plans!inner(id, user_id, kind, title, stops, places, event_key, country_code, end_date)")
-    .eq("status", "joined")
-    .is("welcome_sent_at", null)
-    .is("became_visit_id", null)
-    .eq("trip_plans.kind", "trip")
-    .gte("trip_plans.end_date", iso(now.getTime() - 6 * DAY))
-    .lte("trip_plans.end_date", iso(now.getTime()))
-    .limit(500);
-  type FriendRow = { plan_id: string; user_id: string; trip_plans: { id: string; user_id: string; kind: string; title: string; stops: unknown; places: string; event_key: string | null; country_code: string | null; end_date: string } };
-  const friendRows = ((friendsOn ?? []) as unknown as FriendRow[]).filter((r) => r.user_id !== r.trip_plans.user_id);
-  if (friendRows.length) {
-    const extra = [...new Set(friendRows.map((r) => r.user_id))].filter((id) => !devices.has(id));
-    if (extra.length) {
-      const [{ data: allow2 }, { data: tokens2 }] = await Promise.all([
-        admin.from("profiles").select("id").in("id", extra).eq("push_reminders", true),
-        admin.from("device_tokens").select("user_id, token, platform, timezone").in("user_id", extra),
-      ]);
-      for (const a of allow2 ?? []) allowed.add(a.id as string);
-      for (const t of (tokens2 ?? []) as (Device & { user_id: string })[]) devices.set(t.user_id, [...(devices.get(t.user_id) ?? []), t]);
-    }
-  }
-  for (const r of friendRows) {
-    const tz = devices.get(r.user_id)?.[0]?.timezone ?? null;
-    const p = r.trip_plans;
-    const done = () => admin.from("plan_members").update({ welcome_sent_at: now.toISOString() }).eq("plan_id", r.plan_id).eq("user_id", r.user_id);
-    if (todayIn(tz, now) > iso(Date.parse(`${p.end_date}T00:00:00Z`) + 5 * DAY) || !allowed.has(r.user_id)) {
-      await done();
-      continue;
-    }
-    if (!welcomeDue({ end_date: p.end_date, welcome_sent_at: null, became_visit_id: null }, tz, now)) continue;
-    const c = countryByCode(p.country_code);
-    if (await send(r.user_id, "plan_welcome", { place: planName(p as unknown as TripPlan, (code) => countryByCode(code)?.name, p.country_code), flag: c?.flag ?? "" }, `/plans/${p.id}`, `plan:${p.id}`)) await done();
   }
 
   for (const g of going) {

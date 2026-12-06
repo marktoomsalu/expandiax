@@ -31,8 +31,8 @@ export function NativeDeepLinks() {
         return;
       }
 
-      // Back from a page opened in the browser sheet (Google Maps places:
-      // /api/google/callback): close the sheet and open that page here.
+      // Back from a page opened in the browser sheet: close the sheet and
+      // open that page here.
       if (url.startsWith(`${NATIVE_APP_SCHEME}://open`)) {
         const path = new URL(url).searchParams.get("path") ?? "/";
         await Browser.close().catch(() => {});
